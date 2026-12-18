@@ -5,7 +5,7 @@ description: Maintain Project Atlas repository checks, service registration and 
 
 # Repository tooling
 
-The maintainer is theharithsa. This module runs in CI and on contributor machines. `scripts/check.sh` invokes the repository, link and PR-documentation checks followed by Python tooling tests and the Node application suite. `scripts/check_repository.py` validates template provenance and catalog records and checks tracked paths and credential markers at publication time. `scripts/add_service_skill.py` registers a service using the catalog schema.
+The maintainer is theharithsa. This module runs in CI and on contributor machines. `scripts/check.sh` invokes the repository, link, PR-documentation and skill-update checks followed by Python tooling tests and the Node application suite. `scripts/check_repository.py` validates template provenance and catalog records and checks tracked paths and credential markers at publication time. `scripts/add_service_skill.py` registers a service using the catalog schema.
 
 The two GitHub intake workflows assign personal-repository issue types and fill missing milestones using GitHub metadata. PR changes and test suites run without production credentials. `scripts/repository_ruleset.py` reads the target and previews the policy by default. Its apply mode changes the named ruleset on explicit authorization. [Protection](../../docs/repository-ruleset.md)
 
@@ -21,4 +21,10 @@ Load the appearance script from the preview allowlist before styles and app modu
 
 The build also extracts the selected Phosphor SVG symbols and includes their MIT notice with the font and Astryx licenses. Serve the sprite at `generated/icons.svg` in preview and Hosting.
 
-The local dashboard serves the workspace navigation module and stylesheet from the static MIME allowlist. Keep these routes covered in the preview HTTP tests.
+The preview serves the workspace navigation module, stylesheet and brand mark from the static MIME allowlist in `scripts/serve.mjs`. When an asset moves, update its allowlist entry and exercise the new URL in `tests/http.test.mjs`. Check the favicon, loader and navigation in a fresh and a returning browser. [Brand asset change](https://github.com/theharithsa/project-atlas/pull/22)
+
+## Skill updates in CI
+
+Run `python3 scripts/check_skill_updates.py --base origin/main` to compare committed work on a branch. The Linux and Windows foundation jobs run the same check using the PR event’s revisions. Every update needs an edit to a registered `SKILL.md` under `skills/`. For service-owned code and continuation files, the check names each missing service skill. A documentation-only PR can update its registered workflow skill. [Skill ownership](../README.md)
+
+For a CI dependency upgrade, record which workflow uses the dependency and the job that exercises it. Review the proposed edit for accuracy along with the implementation. [Testing](../../docs/testing.md)

@@ -137,6 +137,7 @@
       "entrypoints": [
         "scripts/check_repository.py",
         "scripts/check.sh",
+        "scripts/check_skill_updates.py",
         "scripts/build.mjs",
         "scripts/add_service_skill.py",
         "scripts/repository_ruleset.py"
