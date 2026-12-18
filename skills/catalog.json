@@ -154,7 +154,7 @@
         "sh scripts/check.sh"
       ],
       "continuation": "skills/service-foundation-tooling/continuation.md",
-      "lastReviewedRevision": "c8ddbb6dbde08a468fc4adc402775f654271928f"
+      "lastReviewedRevision": "7ac53abd7da65b100b5b8c17fd49c6e11d78a2d4"
     },
     {
       "id": "portfolio-feed",
@@ -221,7 +221,7 @@
         "npm test"
       ],
       "continuation": "skills/service-dashboard-web/continuation.md",
-      "lastReviewedRevision": "a8aa785215f2fefa973947850a848320a7e3a7f0"
+      "lastReviewedRevision": "7ac53abd7da65b100b5b8c17fd49c6e11d78a2d4"
     }
   ]
 }
