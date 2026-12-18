@@ -60,6 +60,7 @@ The frontend uses Astryx’s Neutral theme in light and dark, CSS tokens and bui
 | [functions/](functions/) | GitHub collection, visibility filtering, caching and the public HTTPS handler |
 | [firebase.json](firebase.json) | Dedicated Hosting site, function rewrite and cache headers |
 | [docs/api.md](docs/api.md) | API contract, data scope, timestamps and failure behavior |
+| [skills/](skills/README.md) | Contributor and service instructions, updated alongside every repository change |
 | [docs/delivery.md](docs/delivery.md) | Pull request checks, release, Firebase deployment and rollback |
 
 To report a mismatch, include the public board or milestone link, the active dashboard filter and the displayed check time. [Open an issue](https://github.com/theharithsa/project-atlas/issues/new/choose) · [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Release history](CHANGELOG.md)

@@ -6,7 +6,8 @@
 
 - [ ] Actual commands/results and current-head CI linked
 - [ ] Relevant schemas, contracts and tests updated
-- [ ] Affected service skills, metadata and continuation updated
+- [ ] Link the edited `skills/<name>/SKILL.md` files below and describe the operating instruction that changed.
+- [ ] Service ownership and continuation records reflect the change.
 - [ ] Architecture inventory checked for new/retired services
 
 ## Impact and delivery

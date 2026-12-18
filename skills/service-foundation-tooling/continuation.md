@@ -15,3 +15,5 @@ The preview allowlist includes the pre-paint appearance script and terrain modul
 For 0.10.2, verify that the same-origin icon sprite is served as SVG and the generated notices include Phosphor. [Controls issue](https://github.com/theharithsa/project-atlas/issues/29)
 
 For 0.11.0, verify `/workspace.js` and `/workspace.css` in local preview and on the public Hosting domain. Compare the built icon sprite as part of the static asset check. [Workspace navigation](https://github.com/theharithsa/project-atlas/issues/31)
+
+For the skill-update check, run `python3 scripts/check_skill_updates.py --base v0.10.2 --head v0.11.0` to replay the navigation release that updated both service skills. Use `--base v0.10.0 --head v0.10.1` to replay a loading change that updated only the dashboard continuation and catalog. The latter should name the missing dashboard skill. [Maintenance issue](https://github.com/theharithsa/project-atlas/issues/35)

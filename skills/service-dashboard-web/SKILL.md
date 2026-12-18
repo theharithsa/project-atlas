@@ -23,4 +23,10 @@ Use `deliveryTimeframe` for Overview and its date-sensitive drilldowns. The visi
 
 Light uses white page, card and field surfaces. Keep the selected value in the native select. Shared field geometry and focus styles live in `site/console.css`. Project badges derive their initials from discovered board names.
 
-The top navigation and scoped sprint links live in `site/workspace.js`. Keep product scope independent from the board of an inspected sprint. `site/workspace.css` controls responsive list and detail visibility. Keep the four destinations and Sources keyboard-accessible in both themes.
+## Navigation and first load
+
+Overview, Work, Releases and Activity are the four main destinations. Sources opens owner settings and feed coverage. In Work, an All products sprint link carries the board key as well as the board-local sprint ID. Preserve that distinction when changing `site/workspace.js` or the sprint inspector. Check two boards with the same native sprint ID, browser Back and a personal share link. On a phone, Back to sprints returns to the list. Under Releases, Planned uses milestones and Published uses the latest public release per linked repository. [Dashboard guide](../../docs/handbook.md)
+
+On the first feed request, `site/index.html` supplies the pending survey sheet. In `site/app.js`, `pendingPage()` reuses it while the request is in flight. Delay the response to check that appearance controls work before data arrives, then check the handoff to the real terrain and the retry action on a failed request. [Loading change](https://github.com/theharithsa/project-atlas/pull/28)
+
+The favicon, opening emblem and navigation brand all reference `site/assets/atlas-mark.svg`. If the asset URL changes, update the references in `site/index.html` and `site/app.js`, plus the preview allowlist in `scripts/serve.mjs`. Check the mark in a returning browser and a fresh tab. [Brand asset change](https://github.com/theharithsa/project-atlas/pull/22)
