@@ -31,6 +31,8 @@ Overview, Work, Releases and Activity are the four main destinations. Sources op
 
 On the first feed request, `site/index.html` supplies the pending survey sheet. In `site/app.js`, `pendingPage()` reuses it while the request is in flight. Delay the response to check that appearance controls work before data arrives, then check the handoff to the real terrain and the retry action on a failed request. [Loading change](https://github.com/theharithsa/project-atlas/pull/28)
 
+After a Space Grotesk update, check the hero heading and navigation before and after `document.fonts.ready`. Verify the white and dark surfaces retain readable wrapping without horizontal overflow.
+
 The favicon, opening emblem and navigation brand all reference `site/assets/atlas-mark.svg`. If the asset URL changes, update the references in `site/index.html` and `site/app.js`, plus the preview allowlist in `scripts/serve.mjs`. Check the mark in a returning browser and a fresh tab. [Brand asset change](https://github.com/theharithsa/project-atlas/pull/22)
 
 Keep the [guide](../../site/help.html) and [recovery page](../../site/404.html) usable without JavaScript. Use root-relative assets for nested errors. Exercise missing routes and products separately from empty boards. When sharing, capture the visible inspector’s board, sprint and resolved Open, Closed or All state. Keep mobile list-only links free of hidden selections and test a changed issue count on reopen.
