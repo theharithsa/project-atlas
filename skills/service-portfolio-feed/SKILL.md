@@ -9,10 +9,12 @@ The product owner is theharithsa. The shared owner lists live in [config/owners.
 
 Construct upstream paths from the tracked GitHub owner, confirmed project number and verified public repository evidence. Drop restricted and unrecognized content and retain the original capture timestamp on the client during a full outage. Use synthetic data for request, privacy and pagination tests. The deployed service uses Node.js 22 in us-east1 with zero minimum and two maximum instances. It performs anonymous reads and stores no durable application data.
 
-Run `npm ci --prefix functions --ignore-scripts` and `npm test`. Check live coverage when GitHub changes its public presentation. For recovery, redeploy the last known compatible function and lockfile from a checked tag. [Operations](../../docs/delivery.md) · [Continuation](continuation.md)
+Run `npm ci --prefix functions --engine-strict --ignore-scripts` and `npm test`. Check live coverage when GitHub changes its public presentation. For recovery, redeploy the last known compatible function and lockfile from a checked tag. [Operations](../../docs/delivery.md) · [Continuation](continuation.md)
 
 The activity collector aggregates public default-branch commits for verified repositories and indexed public commits for a developer login. Retain partial counts and the original check time when upstream coverage is incomplete. [Activity contract](../../docs/api.md#read-public-commit-activity)
 
 Annual history in `functions/history.js` verifies board membership, pinned repository revisions, search pagination and exact profile day counts. Retain coverage and retry intervals when a year cannot be completed in a single read. [Calendar-year API](../../docs/api.md#calendar-year-history)
 
 The lifetime collector in `functions/lifetime.js` uses a validated public account creation date and cached annual contribution calendars. Preserve bounded batches, creation-day clipping and coverage counts. [Lifetime contract](../../docs/api.md#lifetime-profile-contributions)
+
+Run the install under the configured Node 22 runtime, then `npm audit --prefix functions --omit=dev`. Keep the database compatibility override only while the newer transitive pair requires a later runtime. Before lifting it, verify a strict clean install, anonymous request tests, the dependency audit and a live shared and owner feed after an authorized deployment.

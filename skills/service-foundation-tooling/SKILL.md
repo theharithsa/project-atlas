@@ -7,7 +7,7 @@ description: Maintain Project Atlas repository checks, service registration and 
 
 The maintainer is theharithsa. This module runs in CI and on contributor machines. `scripts/check.sh` invokes the repository, link, PR-documentation and skill-update checks followed by Python tooling tests and the Node application suite. `scripts/check_repository.py` validates template provenance and catalog records and checks tracked paths and credential markers at publication time. `scripts/add_service_skill.py` registers a service using the catalog schema.
 
-The two GitHub intake workflows assign personal-repository issue types and fill missing milestones using GitHub metadata. PR changes and test suites run without production credentials. `scripts/repository_ruleset.py` reads the target and previews the policy by default. Its apply mode changes the named ruleset on explicit authorization. [Protection](../../docs/repository-ruleset.md)
+Use [GitHub intake](../../scripts/github_intake.py) for event-specific classification and missing milestones. Keep privileged checkout on the default branch and scheduled or dispatched repairs limited to open work. Preserve labels, native types and release milestones assigned by maintainers. Validate workflow events with `actionlint` and use open-work repair for removed PR milestones. PR changes and test suites run without production credentials. `scripts/repository_ruleset.py` reads the target and previews the policy by default. Its apply mode changes the named ruleset on explicit authorization. [Protection](../../docs/repository-ruleset.md)
 
 Run `sh scripts/check.sh` with Python 3.11+ and Node 22. Keep test commands and CI aligned across Linux and Windows. [Testing](../../docs/testing.md) · [Continuation](continuation.md)
 
@@ -15,7 +15,7 @@ The preview server in `scripts/serve.mjs` reads the owner file from the local ch
 
 Serve the personal portfolio browser module and the same typed owner endpoint as Hosting from local preview. Keep the static allowlist and Firebase rewrites covered by the HTTP suite.
 
-Install the root design dependencies with `npm ci --ignore-scripts` before the foundation check. Build the public Astryx assets with `npm run build`. Hosting runs the same build before publishing. Leave generated assets out of Git.
+Install the root design dependencies with `npm ci --ignore-scripts` before the foundation check. Build the public Astryx assets with `npm run build`. Use `npm run build:hosting` to rebuild the disposable `dist/hosting` directory from [the shared preview inventory](../../scripts/site-files.mjs). Never publish the working site directory. Leave generated assets out of Git.
 
 Load the appearance script from the preview allowlist before styles and app modules. Its control must work while the feed is pending.
 
@@ -28,3 +28,5 @@ The preview serves the workspace navigation module, stylesheet and brand mark fr
 Run `python3 scripts/check_skill_updates.py --base origin/main` to compare committed work on a branch. The Linux and Windows foundation jobs run the same check using the PR event’s revisions. Every update needs an edit to a registered `SKILL.md` under `skills/`. For service-owned code and continuation files, the check names each missing service skill. A documentation-only PR can update its registered workflow skill. [Skill ownership](../README.md)
 
 For a CI dependency upgrade, record which workflow uses the dependency and the job that exercises it. Review the proposed edit for accuracy along with the implementation. [Testing](../../docs/testing.md)
+
+For template upgrades, compare the recorded source revision to the upstream tag using [the upgrade report](../../scripts/template_upgrade.py). Distinguish published tags from merged guidance. Validate local Markdown anchors, schema fields and exact skill descriptions before updating the [adoption record](../../docs/versioning.md).

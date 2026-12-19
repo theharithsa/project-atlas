@@ -2,7 +2,7 @@ import {controls} from './generated/controls.js';
 import {playAtlasIntro, enterWorkspacePage} from './atlas-motion.js';
 import {terrainPanel, mountTerrain} from './terrain.js';
 import {developerRoute, activityHref, hydrateActivity, codingPanel, selectActivityDay, stepActivityDay} from './activity.js';
-import {decodeView, viewLink, linkedIssueFilter, dashboardPage} from './sharing.js';
+import {decodeView, viewLink, linkedIssueFilter, resolveRoute, withSprintSelection} from './sharing.js';
 import {fetchSnapshot, maxPersonalOwners, ownerLists, personalPortfolio, preferencesKey, readPreferences, writePreferences} from './portfolio.js';
 import { prepare, portfolioInventory, timeframeOptions, defaultTimeframe, deliveryTimeframe } from './model.js';
 import { icon, e, external, url, productMark, selectPicker, setRoutePrefix, setRouteWindow } from './ui.js';
@@ -42,11 +42,7 @@ function updateSync() {
   if (checked) checked.textContent = checkedTime(data.capturedAt);
 }
 function currentRoute() {
-  const [raw = '', query = ''] = (linked?.route || location.hash).slice(1).split(/\?(.*)/s);
-  const q = new URLSearchParams(query);
-  const page = dashboardPage(raw,q);
-  const product = data.projects.some((p) => p.key === q.get('product')) ? q.get('product') : 'all';
-  return { page, product, q };
+  return resolveRoute(linked?.route || location.hash, data.projects);
 }
 function setView(href) {
   if (location.hash !== href) location.hash = href;
@@ -59,7 +55,7 @@ function workspaceHeader(route) {
   sourcesSlot.innerHTML = `<a class="sources-utility" href="${e(url('sources',product))}"${route?.page === 'sources' ? ' aria-current="page"' : ''}>${icon('database',17)}<span>Sources</span></a>`;
   const picker = route ? selectPicker('product-select','Product filter',
     [['all','All products'],...data.projects.map(p => [p.key,p.label])],product,{leading:'box',kind:'product'}) : '';
-  const share = route && preferences.mode === 'personal' ? controls.share : '';
+  const share = route && !route.unavailable && preferences.mode === 'personal' ? controls.share : '';
   const status = route ? `<div class="sync-tools"><a class="snapshot-link" href="${e(url('sources',product))}" aria-label="GitHub feed status and sources"><i></i><b id="sync-label" role="status"></b><span id="sync-time"></span></a><button class="sync-refresh" id="sync-refresh" aria-label="Refresh GitHub data" title="Refresh GitHub data">${icon('refresh',18)}</button></div>` : '';
   contextSlot.innerHTML = `<div class="scope-tools">${modeControl()}${picker ? '<span class="scope-divider" aria-hidden="true"></span>' + picker : ''}</div><div class="scope-actions">${share}${status}</div>`;
 }
@@ -194,9 +190,11 @@ function render(updating = false) {
     ? deliveryTimeframe(data.asOf,r.q.get('window')) || deliveryTimeframe(data.asOf,defaultTimeframe)
     : null;
   workspaceHeader(r);
-  const missingProduct = linked && r.q.has('product') && r.q.get('product') !== 'all' && r.product === 'all';
-  const content = missingProduct
-    ? '<section class="panel source-intro"><h1>Linked project unavailable</h1><p>Check coverage in Sources or choose another product.</p></section>'
+  if (r.unavailable) document.title = r.unavailable + ' · Project Atlas';
+  const content = r.unavailable
+    ? `<section class="panel source-intro"><h1>${e(r.unavailable)}</h1>
+       <p>We couldn’t match this link to a public view in this portfolio.</p>
+       <p><a class="text-link" href="${e(url('overview'))}">Open overview</a> · <a class="text-link" href="${e(url('sources'))}">Check sources</a></p></section>`
     : {
     overview: () => overview(data,products,r,timeframe),
     activity: () => codingPanel(data,products,r,preferences.mode === 'personal' ? preferences.users : (data.sourceSettings?.users || [])),
@@ -207,7 +205,7 @@ function render(updating = false) {
     sources: () => sourcePage(products),
   }[r.page]();
   const banner = linked ? '<div class="linked-notice"><span>Viewing a linked portfolio</span><button type="button" data-leave-link>Return to my dashboard</button></div>' : '';
-  main.innerHTML = banner + sectionNavigation(r) + (missingProduct ? '' : header(products,timeframe)) + content;
+  main.innerHTML = banner + (r.unavailable ? '' : sectionNavigation(r) + header(products,timeframe)) + content;
   restoreIssueView(issueView || history.state?.issueView || linkedIssueFilter(r.q));
   paintIssues();
   hydrateActivity(data, r, selectedDay);
@@ -353,6 +351,7 @@ window.addEventListener('hashchange', () => {
   const next = currentRoute();
   const move =
     !previous ||
+    previous.unavailable !== next.unavailable ||
     previous.page !== next.page ||
     previous.product !== next.product ||
     previous.q.get('sprint') !== next.q.get('sprint') ||
@@ -382,13 +381,8 @@ function pendingPage(error) {
   if (!error) main.prepend(pendingFeed);
 }
 function issueRoute() {
-  const route = {...r, q:new URLSearchParams(r.q)};
-  const detail = document.querySelector('.sprint-inspector');
-  if (detail?.getClientRects().length && !route.q.has('sprint')) {
-    route.q.set('sprint',detail.dataset.sprint);
-    if (r.product === 'all') route.q.set('board',detail.dataset.board);
-  }
-  return route;
+  const detail = main.querySelector('.sprint-inspector');
+  return withSprintSelection(r, detail?.getClientRects().length ? detail.dataset : null);
 }
 function shareAddress() {
   const visible = document.getElementById('issue-search')?.getClientRects().length;

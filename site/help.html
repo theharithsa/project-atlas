@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-astryx-theme="neutral" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101116" />
+    <meta name="color-scheme" content="light dark" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <title>Dashboard guide · Project Atlas</title>
+    <script src="/appearance.js"></script>
+    <link rel="icon" href="/assets/atlas-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/generated/astryx.css" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/console.css" />
+    <link rel="stylesheet" href="/workspace.css" />
+  </head>
+  <body class="guide-page">
+    <header class="guide-top">
+      <a href="/"><img src="/assets/atlas-mark.svg" alt="" width="30" height="30" />Project Atlas</a>
+      <a href="/#sources">Sources</a>
+    </header>
+    <main class="atlas-guide">
+      <span class="guide-path">atlas / help</span>
+      <h1>Dashboard guide</h1>
+      <p>Atlas reads public GitHub Projects. You can explore a sprint, check a release or share a view without signing in.</p>
+      <nav aria-label="Guide sections">
+        <a href="#work">Work</a><a href="#sharing">Sharing</a><a href="#coverage">Missing data</a>
+        <a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#security">Security</a>
+      </nav>
+      <section id="work">
+        <h2>Find a sprint or release</h2>
+        <p>Choose a product in <a href="/#sprints">Work</a>. Select a sprint to see its issues, then pick Open, Closed or All.
+          On a phone, use Back to sprints to return to the list.</p>
+        <p><a href="/#backlog">Backlog</a> shows open work. <a href="/#history">Closed issues</a> includes work without a sprint.
+          <a href="/#roadmap">Releases</a> separates planned milestones from the latest published release for each repository.</p>
+        <p>In <a href="/#activity">Activity</a>, choose a range up to five years. Project streaks follow default-branch commits.
+          Developer contributions come from the public profile calendar. A ≥ count is a confirmed minimum.</p>
+      </section>
+      <section id="sharing">
+        <h2>Share a live view</h2>
+        <p>Open <a href="/#sources">Sources</a>, choose My portfolio, enter public user or organization names and save.
+          Select your sprint and issue filter, then choose Share view. Check the search text before copying the link.</p>
+        <p>Recipients see the latest available data for that selection. Opening a link leaves their saved list and the shared dashboard unchanged.</p>
+      </section>
+      <section id="coverage">
+        <h2>Missing a project?</h2>
+        <p>Check the owner and last successful refresh in <a href="/#sources">Sources</a>. Open the board on GitHub while signed out.
+          Closed or private boards and restricted items are excluded. If GitHub is unavailable, try refreshing later.</p>
+        <p>For a broken link, <a href="/">start at the overview</a> and select the project again, or ask the sender for an updated link.</p>
+      </section>
+      <section id="privacy">
+        <h2>Privacy</h2>
+        <p>Atlas stores appearance and personal portfolio settings in your browser. Choose Clear list under My portfolio in Sources to remove the owners, or clear site data in your browser to reset both settings.</p>
+        <p>Firebase serves Atlas and processes requests for public GitHub data, including the account names you select. Responses may be cached. See the <a href="https://github.com/theharithsa/project-atlas/blob/main/docs/api.md">feed documentation</a> for request and cache details.
+          A shared URL contains the owner list, filters and any issue search in its fragment. Anyone who gets the link can read them. Keep private information out of searches and links.</p>
+      </section>
+      <section id="terms">
+        <h2>Terms of use</h2>
+        <p>Check the original GitHub board before making release decisions. Public data can be incomplete or delayed.
+          Atlas source is available under the <a href="https://github.com/theharithsa/project-atlas/blob/main/LICENSE">MIT license</a>.
+          Linked repositories and <a href="/generated/licenses.txt">bundled assets</a> retain their own licenses.</p>
+      </section>
+      <section id="security">
+        <h2>Report a problem</h2>
+        <p>For possible data exposure, <a href="https://github.com/theharithsa/project-atlas/security/advisories/new">report privately on GitHub</a>.
+          Use fictional examples and omit secrets. For other problems, <a href="https://github.com/theharithsa/project-atlas/issues/new/choose">open an issue</a> with the view and check time.</p>
+      </section>
+    </main>
+    <footer class="atlas-footer">
+      <nav aria-label="Help and policies">
+        <a href="/help.html">Help</a>
+        <a href="/help.html#privacy">Privacy</a>
+        <a href="/help.html#terms">Terms</a>
+        <a href="/help.html#security">Security</a>
+        <a href="https://github.com/theharithsa/project-atlas">GitHub ↗</a>
+      </nav>
+    </footer>
+  </body>
+</html>

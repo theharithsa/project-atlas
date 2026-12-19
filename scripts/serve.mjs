@@ -1,3 +1,4 @@
+import { mime } from './site-files.mjs';
 import {historyRoute, historyPayload} from '../functions/history.js';
 import {developerFromPath, publicDeveloperActivity} from '../functions/activity.js';
 import { createServer } from 'node:http';
@@ -13,21 +14,9 @@ const localSettings = createOwnerSettings(async () =>
 const currentPortfolio = createFeed(() => collectPortfolio(localSettings));
 
 const site = new URL('../site/', import.meta.url);
-const mime = new Map([
-  ['index.html', 'text/html; charset=utf-8'],
-  ...['styles.css','console.css','workspace.css','generated/astryx.css'].map(f => [f,'text/css; charset=utf-8']),
-  ...['app', 'appearance', 'terrain', 'ui', 'work', 'workspace', 'overview', 'model', 'portfolio', 'sharing', 'activity', 'activity-range', 'atlas-motion', 'generated/controls'].map((f) => [
-    f + '.js',
-    'text/javascript; charset=utf-8',
-  ]),
-  ['assets/atlas-mark.svg', 'image/svg+xml'],
-  ['generated/icons.svg', 'image/svg+xml'],
-  ['generated/space-grotesk.woff2', 'font/woff2'],
-  ['generated/jetbrains-mono.woff2', 'font/woff2'],
-  ['generated/licenses.txt', 'text/plain; charset=utf-8'],
-]);
 const server = createServer(async (req, res) => {
-  const path = req.url === '/' ? 'index.html' : req.url.slice(1);
+  const pathname = req.url.split('?')[0];
+  const path = pathname === '/' ? 'index.html' : pathname.slice(1);
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   if (!['GET', 'HEAD'].includes(req.method)) {
@@ -38,7 +27,7 @@ const server = createServer(async (req, res) => {
   const owner = ownerFromPath(req.url);
   const developer = developerFromPath(req.url);
   try {
-    if (history || developer || owner || path === 'api/v1/portfolio') {
+    if (history || developer || owner || req.url === '/api/v1/portfolio') {
       const data = history ? await historyPayload(history, publicOwnerFeed) : developer ? {login:developer, activity:await publicDeveloperActivity(developer)} : owner ? await publicOwnerFeed(owner) : await currentPortfolio();
       res
         .writeHead(200, { 'Content-Type': 'application/json' })
@@ -48,7 +37,13 @@ const server = createServer(async (req, res) => {
       res
         .writeHead(200, { 'Content-Type': mime.get(path) })
         .end(req.method === 'HEAD' ? undefined : content);
-    } else res.writeHead(404).end();
+    } else if (path.startsWith('api/')) {
+      res.writeHead(404).end();
+    } else {
+      const content = await readFile(new URL('404.html', site));
+      res.writeHead(404, {'Content-Type': mime.get('404.html')})
+        .end(req.method === 'HEAD' ? undefined : content);
+    }
   } catch (error) {
     if (history && missingOwner(error)) {
       res.writeHead(404, {'Content-Type':'application/json','Cache-Control':'no-store'}).end('{"error":"public_history_unavailable"}');

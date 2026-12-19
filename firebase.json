@@ -1,8 +1,8 @@
 {
   "hosting": {
     "site": "the-harithsa-notes-pipeline",
-    "public": "site",
-    "predeploy": ["npm run build"],
+    "public": "dist/hosting",
+    "predeploy": ["npm run build:hosting"],
     "ignore": [
       "**/.*",
       "**/node_modules/**",

@@ -193,7 +193,7 @@ function sprintInspector(r, entry, period) {
     .map(([key,label,count]) => [sprintHref(r.product,p.key,s.id,{...period,show:key}),label + ' · ' + count]);
   const state = selectPicker('sprint-show','Sprint issue state',options,
     sprintHref(r.product,p.key,s.id,{...period,show:which}),{});
-  return `<section class="sprint-inspector" aria-labelledby="sprint-detail-title" data-board="${e(p.key)}" data-sprint="${e(s.id)}">
+  return `<section class="sprint-inspector" aria-labelledby="sprint-detail-title" data-board="${e(p.key)}" data-sprint="${e(s.id)}" data-show="${which}">
     <a class="list-return" href="${e(url('sprints',r.product,period))}">${icon('left',16)}Back to sprints</a>
     <div class="sprint-summary"><span class="board-name">${icon('sprint',15)}${e(p.label)}</span>
     <h2 id="sprint-detail-title" tabindex="-1">${e(s.name)}</h2><p>${e(span(s.start,s.end,true))}</p>

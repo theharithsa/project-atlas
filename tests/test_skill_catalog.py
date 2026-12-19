@@ -20,6 +20,12 @@ class CatalogTests(unittest.TestCase):
         change(data)
         file.write_text(json.dumps(data), encoding='utf-8', newline='\n')
 
+    def test_skill_descriptions_match_the_registered_instructions(self):
+        root = self.fixture()
+        self.catalog(root, lambda catalog: catalog['skills'][0].update(description='Stale summary'))
+        errors = validate_catalog(root)
+        self.assertIn('app-launchpad: catalog description differs from SKILL.md', errors)
+
     def generate(self, root, *args):
         return subprocess.run([sys.executable, str(ROOT / 'scripts/add_service_skill.py'),
                                '--root', str(root), *args], capture_output=True, text=True, timeout=10, encoding='utf-8')

@@ -3,20 +3,29 @@ description: Safe reproduction and expected behavior
 title: "[Bug] "
 labels: ["type: bug"]
 body:
+  - type: input
+    id: affected
+    attributes:
+      label: Affected version and environment
+      description: Give the release or commit and environment. Write unknown if they are still being identified.
+    validations:
+      required: true
   - type: textarea
     id: reproduction
     attributes:
-      label: Which view, filter or public board shows the problem?
-      description: Include steps, the feed check time and a public source link if available. Redact private issue titles and credentials.
+      label: Impact and safe reproduction
+      description: Include the Atlas view, filter, check time and reproduction steps. Use synthetic data or public links and omit credentials. Report vulnerabilities through the private reporting route in SECURITY.md.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Expected behavior and acceptance criteria
+      label: Expected behavior and regression check
+      description: Describe the expected outcome and the check that would catch a recurrence.
     validations:
       required: true
   - type: textarea
-    id: impact
+    id: containment
     attributes:
-      label: Impact, version and environment
+      label: Production containment or recovery
+      description: For a live regression, link the affected release and record the containment or rollback target.

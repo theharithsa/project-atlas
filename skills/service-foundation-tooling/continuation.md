@@ -1,6 +1,6 @@
 # Repository tooling continuation
 
-The Project Atlas workflow is adapted from App Launchpad 1.14.2. The default branch requires the aggregate `foundation` check. It verifies both OS jobs and the jobs exercise the deployed stack. The repository’s public documentation uses GitHub Markdown and the live site uses Firebase Hosting.
+The [adoption record](../../docs/versioning.md) identifies the upstream revision used for template checks. The default branch requires the aggregate `foundation` check. It verifies both OS jobs and the jobs exercise the deployed stack. The repository’s public documentation uses GitHub Markdown and the live site uses Firebase Hosting.
 
 Use the issue, pull request, Actions run and tag as the authoritative source for their own lifecycle state. Verify actual branch rules and deployment details when changing release mechanics. [Import issue](https://github.com/theharithsa/project-atlas/issues/1) · [Actions](https://github.com/theharithsa/project-atlas/actions/workflows/foundation.yml)
 
@@ -17,3 +17,5 @@ For 0.10.2, verify that the same-origin icon sprite is served as SVG and the gen
 For 0.11.0, verify `/workspace.js` and `/workspace.css` in local preview and on the public Hosting domain. Compare the built icon sprite as part of the static asset check. [Workspace navigation](https://github.com/theharithsa/project-atlas/issues/31)
 
 For the skill-update check, run `python3 scripts/check_skill_updates.py --base v0.10.2 --head v0.11.0` to replay the navigation release that updated both service skills. Use `--base v0.10.0 --head v0.10.1` to replay a loading change that updated only the dashboard continuation and catalog. The latter should name the missing dashboard skill. [Maintenance issue](https://github.com/theharithsa/project-atlas/issues/35)
+
+In v0.12.0, preview and Hosting share an explicit asset inventory. Build from the checked tree and compare staged files to the public response bodies. Recheck intake on the next issue event and manual repair with a preassigned milestone. The default-branch workflow must never execute PR code with write permissions.

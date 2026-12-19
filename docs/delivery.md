@@ -45,3 +45,9 @@ For a bad frontend release, restore the previous version of the dedicated Atlas 
 For a history change, open both project and developer five-year views on the custom domain. Compare totals for the displayed dates with the native GitHub sources and verify a historical month on a shared URL.
 
 For lifetime totals, compare the deployed developer aggregate with the public calendar back to account creation. Switch between four weeks and five years, then open a shared link and confirm that the account and both totals are preserved.
+
+## Intake and release boundaries
+
+The [intake script](../scripts/github_intake.py) reads the affected item from GitHub. Issue and PR events act on that number only. Scheduled and manual repair process open work, including PRs whose milestone was removed. Existing milestones and classifications take precedence. Keep the privileged workflow on trusted default-branch code. Record the candidate, rollout decision, previous version and runtime evidence in the [release form](../.github/ISSUE_TEMPLATE/release.yml) or the implementing PR.
+
+Build from a clean checkout of the checked commit with both locked installs under Node 22. Hosting runs `npm run build:hosting` before deploy. It recreates the disposable `dist/hosting` directory from the [preview inventory](../scripts/site-files.mjs). Add new public paths there and test them first. Compare staged file hashes to the custom domain, confirm the nested 404, check denied paths and verify actual API responses. Record the previous site version and function revision before promotion.

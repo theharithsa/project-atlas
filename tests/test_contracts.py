@@ -62,6 +62,17 @@ class ContractTests(unittest.TestCase):
         (root/'missing.md').write_text('resolved', encoding='utf-8', newline='\n')
         self.assertEqual(check_links(root),[])
 
+    def test_links_validate_fragments_but_ignore_inline_examples(self):
+        doc = self.base / 'guide.md'
+        doc.write_text('# Sprint guide\n[here](#sprint-guide) [broken](#missing) `[sample](#ignored)`\n', encoding='utf-8')
+        self.assertEqual(check_links(self.base), ['guide.md: missing local anchor #missing'])
+
+    def test_extra_decision_fields_are_rejected(self):
+        record = json.loads((ROOT / 'project.json').read_text(encoding='utf-8'))
+        record['decisions']['stack']['unrecorded'] = 'extra'
+        errors = validate_record(ROOT, 'project', record)
+        self.assertTrue(any('unrecorded: additional property' in error for error in errors), errors)
+
     def test_documentation_skill_routes_to_existing_policy_anchors(self):
         import re
         from urllib.parse import urlsplit

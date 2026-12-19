@@ -1,6 +1,6 @@
 {
   "name": "project-atlas",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "type": "module",
   "description": "A read-only portfolio of public GitHub Projects, sprints, backlogs and releases.",
@@ -9,10 +9,11 @@
     "node": ">=22"
   },
   "scripts": {
+    "build:hosting": "npm run build && node scripts/stage-hosting.mjs",
     "build": "node scripts/build.mjs",
     "prestart": "npm run build --silent",
     "start": "node scripts/serve.mjs",
-    "pretest": "npm run build --silent",
+    "pretest": "npm run build:hosting --silent",
     "test": "node --test"
   },
   "dependencies": {

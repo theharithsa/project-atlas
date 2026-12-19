@@ -13,3 +13,5 @@ Version 0.5.0 adds per-repository activity aggregates and a separately bounded d
 Version 0.6.0 adds annual activity routes. Exercise disjoint search partitions, concurrent cache reads, source outages, profile tooltip validation and prior-year completion. Check the selected range against public GitHub sources. [History issue](https://github.com/theharithsa/project-atlas/issues/15)
 
 For the lifetime summary, verify every account year, including years with no contributions. Exercise cold partial reads, missing profiles, retries and the New Year transition. [Lifetime issue](https://github.com/theharithsa/project-atlas/issues/17)
+
+The v0.12.0 lock refresh uses websocket-driver 0.8.3 and @firebase/database-compat 2.1.7 with @firebase/database 1.1.5 to support Node 22. Reassess the override on the next SDK or runtime update. The v1 API, shared owners and collector behavior are unchanged.

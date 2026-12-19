@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {decodeView, linkedIssueFilter, viewLink} from '../site/sharing.js';
+import {decodeView, linkedIssueFilter, viewLink, resolveRoute, withSprintSelection} from '../site/sharing.js';
 import {url, setRoutePrefix} from '../site/ui.js';
 import {repositoryRecords, streakSummary, developerRoute} from '../site/activity.js';
 import {deliveryMetrics, deliveryTimeframe, portfolioInventory, prepare, day, iso} from '../site/model.js';
@@ -139,4 +139,32 @@ test('workspace destinations inherit the selected timeframe and allow an explici
   t.after(()=>setRouteWindow(null));
   assert.equal(url('roadmap','alpha',{view:'published'}),'#roadmap?product=alpha&view=published&window=90d');
   assert.equal(url('history','alpha',{window:null}),'#history?product=alpha');
+});
+
+test('missing plain and linked products cannot silently open portfolio totals', () => {
+  const hash = '#overview?product=removed';
+  assert.equal(resolveRoute(hash, []).unavailable, 'Project unavailable');
+  assert.equal(resolveRoute(decodeView('#p/1/alice/-/overview?product=removed').route, []).unavailable, 'Project unavailable');
+  assert.equal(resolveRoute(hash, [{key:'removed'}]).unavailable, null);
+  assert.equal(resolveRoute('#unknown', []).unavailable, 'View unavailable');
+  for (const route of ['', '#overview', '#sprints?product=all']) {
+    assert.equal(resolveRoute(route, []).unavailable, null);
+  }
+});
+
+test('sharing pins the visible board, sprint and issue state even if open counts change', async () => {
+  const {sprintPage} = await import('../site/work.js');
+  const data = prepare(samplePortfolio());
+  const original = resolveRoute('#sprints',data.projects);
+  const selection = {board:'atlas-example-2',sprint:'s1',show:'closed'};
+  const copy = withSprintSelection(original,selection);
+  assert.equal(original.q.size,0);
+  assert.equal(withSprintSelection(original,null).q.size,0);
+  const link = viewLink('https://atlas.example/',settings,copy);
+  const reopened = resolveRoute(decodeView(new URL(link).hash).route,data.projects);
+  assert.match(sprintPage(data,data.projects,reopened), /data-board="atlas-example-2" data-sprint="s1" data-show="closed"/);
+  const scoped = route('sprints','atlas-example-2','sprint=s1');
+  const selected = withSprintSelection(scoped,selection);
+  assert.equal(selected.q.get('show'),'closed');
+  assert.equal(selected.q.has('board'),false);
 });

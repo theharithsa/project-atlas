@@ -4,7 +4,9 @@ Use Node.js 22. The repository checks require Python 3.11 or newer and a POSIX s
 
 ```sh
 npm ci --ignore-scripts
-npm ci --prefix functions --ignore-scripts
+npm ci --prefix functions --engine-strict --ignore-scripts
+npm audit --omit=dev
+npm audit --prefix functions --omit=dev
 npm test
 sh scripts/check.sh
 ```
@@ -39,3 +41,9 @@ Exercise System, Light and Dark before the feed resolves, after reload and on ea
 In Light, check the white canvas during loading, on the dashboard and in the share dialog. Open product, timeframe, work and activity filters with a keyboard. Verify that the selected text sits between the leading icon and caret, including at 375px width. Try a long board title and confirm its full text in the menu. Check issue search, owner inputs, developer username and the read-only share link for visible focus and matching heights with nearby buttons.
 
 For workspace navigation, open Work from Overview after choosing a timeframe. Inspect sprints with the same native ID on two different boards, switch products and use Back. Verify that the product scope, sprint state, search and issue page return to their previous values. On a narrow viewport open a row, return to its list, then open a personal sprint link in another browsing context. On Releases compare Planned milestones with the latest published tag for each selected repository, including missing dates and empty results.
+
+## Release walkthrough
+
+`npm test` builds a clean Hosting directory. Tests add unreviewed and stale files to a temporary site and check that neither reaches the staged output. Removing a required file must stop staging. The integrated check also validates metadata, local fragments, service skill descriptions and GitHub event handling.
+
+In desktop and phone layouts, choose a product, inspect a completed sprint in My portfolio and copy the view. Reopen it and check the board, sprint, issue state and search. Check Work, closed history, Releases and Activity. A missing `#overview?product=removed` or unknown view should offer recovery. Follow the footer links, switch off scripts and open the guide from the home page. Request a nested unknown path and verify 404 with working root-relative links. Repeat on the public domain with real GitHub responses after deployment.

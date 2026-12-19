@@ -2,6 +2,21 @@
 
 Project Atlas uses semantic versions for GitHub releases. The portfolio API identifies its JSON shape with `schemaVersion`. The first source release is `0.1.0` and the feed schema is `1`. [Changelog](../CHANGELOG.md)
 
-GitHub generated this repository from App Launchpad template version `1.14.2`, commit `2e3162b9988a0dec0ec0c1ea12da2e22a5c989fa`. Its initial Git tree matches that source revision. The [project record](../project.json) stores the same provenance. The repository retains App Launchpad’s delivery skills, service registry, issue intake and checked pull request workflow. The product has its own Firebase frontend, feed, documentation and tests. [Upstream template revision](https://github.com/theharithsa/app-launchpad-template/tree/2e3162b9988a0dec0ec0c1ea12da2e22a5c989fa)
+GitHub generated this repository from App Launchpad template version `1.14.2`, commit `2e3162b9988a0dec0ec0c1ea12da2e22a5c989fa`. Its initial Git tree matches that source revision. The [project record](../project.json) tracks the latest reviewed adoption. The repository retains App Launchpad’s delivery skills, service registry, issue intake and checked pull request workflow. The product has its own Firebase frontend, feed, documentation and tests. [Upstream template revision](https://github.com/theharithsa/app-launchpad-template/tree/2e3162b9988a0dec0ec0c1ea12da2e22a5c989fa)
 
 Adopt future template changes selectively through an issue-linked PR. Compare the current and proposed upstream commits, preserve the product’s services and settings, and update the recorded template revision after validation.
+
+## v0.12.0 audit
+
+On 19 December 2026 the latest published template was [v1.14.3](https://github.com/theharithsa/app-launchpad-template/releases/tag/v1.14.3). Atlas adopted the public help and recovery guidance for its existing Firebase dashboard. The [merged template revision](https://github.com/theharithsa/app-launchpad-template/tree/7be4cf0126f6c43d02dbcc781d4a44318262b9a7) identifies itself as 1.19.0. Versions 1.15 through 1.19 were marked unreleased in that revision.
+
+This selective upgrade brings in the workflow skills, intake forms and automation, schema and catalog validation, Markdown fragment checks and read-only upgrade report. The application keeps its service catalog, per-PR skill enforcement, public owner settings, Firebase targets and Node checks. The bundled observability guidance adds no telemetry. Mobile, template publication and generated Pages workflows do not apply to this web service.
+
+For a later published tag, fetch the recorded revision and target without importing template release tags into the application. Set `tag` to the new upstream version including its leading v. Review files with local edits before porting changes.
+
+```sh
+upstream=https://github.com/theharithsa/app-launchpad-template.git
+base=$(node -p 'require("./project.json").template.revision')
+git fetch --no-tags "$upstream" "$base" "refs/tags/$tag:refs/app-launchpad/$tag"
+python3 scripts/template_upgrade.py --root . --to "$tag"
+```

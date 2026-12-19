@@ -38,7 +38,7 @@
 - Synthetic/local tests and actual source-to-tenant chain evidence:
 
 ## CI and release signals
-- Thoth observer action and SDK pins for GitHub Actions, trusted runs and separate CI service identity:
+- Selected CI exporter and its version/integrity evidence, trusted runs and separate CI service identity:
 - Test runner reports, case/scenario granularity, skipped/missing/failed outcomes:
 - Deployment owner and verified/partial/failed stage semantics:
 - Published changelog/tag revision and notes redaction/limits:
@@ -51,7 +51,10 @@
 - Secret names and credential type/scopes (never values):
 - Gateway authentication, validation, body/batch/time/rate limits:
 - Queues, leases, retry/backoff, partial success, retention and recovery:
-- Sampling, cardinality/cost controls, diagnostics and bounded flush:
+- Sampling policy and rate, expected volume by signal, budget and measured usage:
+- Bucket, retention, read access, masking at capture and processing checks:
+- Collector/agent coexistence, selected owner per signal and duplicate check:
+- Config-as-code tool, pinned revision, resource IDs, plan/apply/read-back and recovery:
 - Deployment targets, required flags, rollback and shared resources preserved:
 
 ## Evidence
