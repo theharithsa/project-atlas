@@ -17,8 +17,8 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@astryxdesign/core": "0.7.26",
-    "@astryxdesign/theme-neutral": "0.7.26",
+    "@astryxdesign/core": "0.7.27",
+    "@astryxdesign/theme-neutral": "0.7.27",
     "@fontsource-variable/jetbrains-mono": "5.3.1",
     "@fontsource-variable/space-grotesk": "5.3.1",
     "@phosphor-icons/core": "2.1.1",
