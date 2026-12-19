@@ -12,3 +12,12 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      react-renderer:
+        patterns:
+          - "react"
+          - "react-dom"
+      astryx-theme:
+        patterns:
+          - "@astryxdesign/core"
+          - "@astryxdesign/theme-neutral"

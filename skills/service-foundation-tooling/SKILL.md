@@ -32,3 +32,5 @@ Run `python3 scripts/check_skill_updates.py --base origin/main` to compare commi
 For a CI dependency upgrade, record which workflow uses the dependency and the job that exercises it. Review the proposed edit for accuracy along with the implementation. [Testing](../../docs/testing.md)
 
 For template upgrades, compare the recorded source revision to the upstream tag using [the upgrade report](../../scripts/template_upgrade.py). Distinguish published tags from merged guidance. Validate local Markdown anchors, schema fields and exact skill descriptions before updating the [adoption record](../../docs/versioning.md).
+
+The [Dependabot groups](../../.github/dependabot.yml) keep routine React renderer and Astryx theme updates paired. If a package publishes separately, check the companion version before accepting the proposed lockfile. Keep documentation and skill checks active for dependency PRs.

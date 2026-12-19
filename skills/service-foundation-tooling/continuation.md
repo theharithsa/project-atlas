@@ -23,3 +23,5 @@ For the skill-update check, run `python3 scripts/check_skill_updates.py --base v
 In v0.12.0, preview and Hosting share an explicit asset inventory. Build from the checked tree and compare staged files to the public response bodies. Recheck intake on the next issue event and manual repair with a preassigned milestone. The default-branch workflow must never execute PR code with write permissions.
 
 The public repository blocked the previous PR event before jobs could start. Check the milestone workflow triggered by a completed PR run and confirm its item in GitHub. Use workflow dispatch to repair open items skipped during the change. Keep the repository’s public Actions restrictions enabled.
+
+The separate React DOM proposal could not install against the previous React. [PR #49](https://github.com/theharithsa/project-atlas/pull/49) includes both dependency commits and groups future renderer and theme updates. Check the next scheduled proposals for pair coverage.
