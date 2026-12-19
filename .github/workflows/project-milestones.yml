@@ -2,8 +2,9 @@ name: Assign project milestones
 on:
   issues:
     types: [opened, reopened, closed, demilestoned]
+  # A later removal of a PR milestone is covered by the open-work repair.
   pull_request_target:
-    types: [opened, reopened, closed, demilestoned]
+    types: [opened, reopened, closed]
   schedule:
     - cron: '23 4 * * *'
   workflow_dispatch:
