@@ -21,6 +21,29 @@ class IntakeTests(unittest.TestCase):
             'labels': [{'name': 'type: epic'}], 'type': None, 'title': 'Discovery',
         }), (None, 'epic'))
 
+    def test_completed_ci_reads_only_the_associated_open_pr(self):
+        pr = {'number': 14, 'pull_request': {}, 'state': 'open', 'milestone': {'number': 2}}
+        api = Mock(return_value=pr)
+        payload = {'workflow_run': {'event': 'pull_request', 'pull_requests': [{'number': 14}]}}
+        items = items_for_event('repos/org/app', 'milestones', 'workflow_run', payload, api)
+        self.assertEqual(items, [pr])
+        assign_milestones('repos/org/app', items, api)
+        api.assert_called_once_with('repos/org/app/issues/14')
+        for item in [dict(pr, state='closed'), {'number': 14, 'state': 'open'}]:
+            api.return_value = item
+            self.assertEqual(items_for_event('repos/org/app', 'milestones', 'workflow_run', payload, api), [])
+
+    def test_ci_events_never_fall_back_to_repository_wide_queries(self):
+        api = Mock()
+        for event, refs in [('push', [{'number': 9}]), ('pull_request', []),
+                            ('pull_request', [{'number': 9}, {'number': 10}])]:
+            payload = {'workflow_run': {'event': event, 'pull_requests': refs}}
+            self.assertEqual(items_for_event('repos/org/app', 'milestones', 'workflow_run', payload, api), [])
+        payload = {'workflow_run': {'event': 'pull_request', 'pull_requests': [{'number': '../other'}]}}
+        with self.assertRaisesRegex(ValueError, 'PR number'):
+            items_for_event('repos/org/app', 'milestones', 'workflow_run', payload, api)
+        api.assert_not_called()
+
     def test_event_reads_only_its_item(self):
         api = Mock(return_value={'number': 42})
         data = items_for_event('repos/org/app', 'types', 'issues', {'issue': {'number': 42}}, api)
