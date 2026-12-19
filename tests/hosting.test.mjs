@@ -41,3 +41,15 @@ test('staged HTML references only existing public resources and help sections', 
     }
   }
 });
+
+test('Hosting contains the two local variable fonts and their complete notices', async () => {
+  const root = new URL('../dist/hosting/generated/', import.meta.url);
+  const notices = await readFile(new URL('licenses.txt', root), 'utf8');
+  for (const font of ['jetbrains-mono', 'space-grotesk']) {
+    const file = await readFile(new URL(font + '.woff2', root));
+    assert.equal(file.toString('ascii', 0, 4), 'wOF2', font);
+    assert.equal(file.readUInt32BE(8), file.length, font);
+    const license = new URL('../node_modules/@fontsource-variable/' + font + '/LICENSE', import.meta.url);
+    assert.ok(notices.includes(font + '\n\n' + await readFile(license, 'utf8')), font);
+  }
+});

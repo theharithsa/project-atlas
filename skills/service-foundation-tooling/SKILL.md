@@ -21,6 +21,8 @@ Load the appearance script from the preview allowlist before styles and app modu
 
 The build also extracts the selected Phosphor SVG symbols and includes their MIT notice with the font and Astryx licenses. Serve the sprite at `generated/icons.svg` in preview and Hosting.
 
+Run the Hosting tests after a Fontsource upgrade. Both staged WOFF2 headers and lengths must be valid and the notices must include both complete font licenses.
+
 The preview serves the workspace navigation module, stylesheet and brand mark from the static MIME allowlist in `scripts/serve.mjs`. When an asset moves, update its allowlist entry and exercise the new URL in `tests/http.test.mjs`. Check the favicon, loader and navigation in a fresh and a returning browser. [Brand asset change](https://github.com/theharithsa/project-atlas/pull/22)
 
 ## Skill updates in CI
