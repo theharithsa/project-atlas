@@ -18,15 +18,21 @@ Exercise lifetime contributions on both a short and a five-year view, then switc
 
 Version 0.8.0 adds the dark Astryx workspace, Atlas logo and motion, and a dedicated Activity route. Legacy Overview activity URLs map to the same range and month. Check keyboard movement, source coverage, narrow-screen navigation and the typography on all routes. [Redesign issue](https://github.com/theharithsa/project-atlas/issues/19)
 
+[Astryx 0.7.26](https://github.com/theharithsa/project-atlas/pull/46) changed only the compiled CSS and static control templates in Hosting output. Desktop Chrome and phone-width WebKit passed owner entry, sprint search and sharing. Repeat those checks on the next paired upgrade.
+
 When replacing brand artwork, change the asset URL in the page shell, opening and navigation header together. Check a returning browser as well as a fresh tab. [Logo release fix](https://github.com/theharithsa/project-atlas/issues/21)
 
 Version 0.9.0 adds the overview timeframe, darker dropdown menus and a 3.1-second opening. Verify the same closure and release dates on the detail pages. Check newly discovered boards and deduplicated repositories against the counts in the heading. [Timeframe issue](https://github.com/theharithsa/project-atlas/issues/23)
 
 Version 0.10.0 adds System, Light and Dark and a workload terrain derived from each board’s open leaf issues. Check both appearances during loading and on every route, navigate beyond the first six boards, rotate the map, and follow its board link with the selected timeframe. [Design issue](https://github.com/theharithsa/project-atlas/issues/25)
 
+[Space Grotesk 5.3.1](https://github.com/theharithsa/project-atlas/pull/47) preserved the self-hosted font bytes. The overview and share dialog fit 1280 px and 375 px layouts in browser checks. Recheck heading wrapping when the face changes.
+
 Version 0.10.1 carries the map design through a cold board read. Hold the first API response to verify the empty survey sheet and usable appearance controls, then return success and a retryable failure in separate runs. [Loading view](https://github.com/theharithsa/project-atlas/issues/27)
 
 Version 0.10.2 aligns native selects, text fields and their icons on a 44px control. Verify both appearances, long option names, the keyboard menu, search, developer and owner entry, and sharing at desktop and phone widths. [Controls issue](https://github.com/theharithsa/project-atlas/issues/29)
+
+[JetBrains Mono 5.3.1](https://github.com/theharithsa/project-atlas/pull/44) kept the staged font and notices byte-identical. Chrome and WebKit loaded both local faces. On the next change, compare the compiled files and verify field alignment at 375 px.
 
 For 0.11.0, open Work with All products, select two boards that reuse a sprint ID, then switch product and navigate Back. Check the desktop inspector and the phone return link. Compare planned milestones with the latest published tags. [Navigation issue](https://github.com/theharithsa/project-atlas/issues/31)
 

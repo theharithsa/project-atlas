@@ -58,7 +58,8 @@ const css = await Promise.all([
 ]);
 const fonts = ['space-grotesk', 'jetbrains-mono'];
 const licenses = await Promise.all([
-  read(dependency('@astryxdesign/theme-neutral/LICENSE')).then(s => 'Astryx core and Neutral theme\n\n' + s),
+  // The 0.7.26 packages omit LICENSE. Keep the notice from the pinned upstream tag.
+  read(new URL('../licenses/astryx.txt', import.meta.url)).then(s => 'Astryx core and Neutral theme\n\n' + s),
   read(dependency('@phosphor-icons/core/LICENSE')).then(s => 'Phosphor Icons\n\n' + s),
   ...fonts.map(name => read(dependency('@fontsource-variable/' + name + '/LICENSE')).then(s => name + '\n\n' + s)),
 ]);

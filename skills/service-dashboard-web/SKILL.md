@@ -21,15 +21,21 @@ The developer view shows contributions for the selected range and the account li
 
 The workspace uses Astryx’s Neutral theme, site tokens in `site/console.css` and build-time Button and Badge markup from `scripts/build.mjs`. The boot and route transitions live in `site/atlas-motion.js`. `site/appearance.js` resolves the browser-local appearance before CSS loads. `site/terrain.js` maps prepared open issues to rotatable, keyboard-accessible terrain. Keep the opening dismissible, keep data fetches independent of motion and verify the reduced-motion branch.
 
+Keep Astryx Core and the Neutral theme at the exact same release. Check the rebuilt stylesheet and static controls in light and dark layouts, including keyboard use of the share dialog.
+
 Use `deliveryTimeframe` for Overview and its date-sensitive drilldowns. The visible menus share `selectPicker` and Astryx tokens. Keep the native select semantics, date inclusivity and filter state across links.
 
 Light uses white page, card and field surfaces. Keep the selected value in the native select. Shared field geometry and focus styles live in `site/console.css`. Project badges derive their initials from discovered board names.
+
+Check JetBrains Mono on the sprint search, the selected dropdown value and the share dialog. Verify the variable font loads from the same origin and leaves room for the leading icon and caret at phone width.
 
 ## Navigation and first load
 
 Overview, Work, Releases and Activity are the four main destinations. Sources opens owner settings and feed coverage. In Work, an All products sprint link carries the board key as well as the board-local sprint ID. Preserve that distinction when changing `site/workspace.js` or the sprint inspector. Check two boards with the same native sprint ID, browser Back and a personal share link. On a phone, Back to sprints returns to the list. Under Releases, Planned uses milestones and Published uses the latest public release per linked repository. [Dashboard guide](../../docs/handbook.md)
 
 On the first feed request, `site/index.html` supplies the pending survey sheet. In `site/app.js`, `pendingPage()` reuses it while the request is in flight. Delay the response to check that appearance controls work before data arrives, then check the handoff to the real terrain and the retry action on a failed request. [Loading change](https://github.com/theharithsa/project-atlas/pull/28)
+
+After a Space Grotesk update, check the hero heading and navigation before and after `document.fonts.ready`. Verify the white and dark surfaces retain readable wrapping without horizontal overflow.
 
 The favicon, opening emblem and navigation brand all reference `site/assets/atlas-mark.svg`. If the asset URL changes, update the references in `site/index.html` and `site/app.js`, plus the preview allowlist in `scripts/serve.mjs`. Check the mark in a returning browser and a fresh tab. [Brand asset change](https://github.com/theharithsa/project-atlas/pull/22)
 

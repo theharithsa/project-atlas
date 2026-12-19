@@ -12,9 +12,15 @@ Version 0.4.0 adds the public owner route and browser module to local preview. C
 
 The foundation workflow installs the pinned root design dependencies before the app test. The public site serves generated assets from a fixed allowlist in the local preview. [Operations](../../docs/delivery.md)
 
+Astryx 0.7.26 omits the package license files. The [tagged upstream notice](https://github.com/meta/astryx/blob/8cf8dab5fc831cdb37531989b45a7215c3e3f01f/LICENSE) matches the prior bundled notice byte for byte. [PR #46](https://github.com/theharithsa/project-atlas/pull/46) checks its inclusion in the preview. Verify upstream text again before changing the pin.
+
 The preview allowlist includes the pre-paint appearance script and terrain module. Check both paths in the HTTP suite after changing the dashboard entry points.
 
+[Space Grotesk packaging](https://github.com/theharithsa/project-atlas/pull/47) retained the Latin weight file and license path after a clean install. Compare the staged output to the previous build and check the same-origin font request again on the next update.
+
 For 0.10.2, verify that the same-origin icon sprite is served as SVG and the generated notices include Phosphor. [Controls issue](https://github.com/theharithsa/project-atlas/issues/29)
+
+[Font packaging](https://github.com/theharithsa/project-atlas/pull/44) verifies both font files and notices under `dist/hosting/generated/`. The clean build matched the previous public assets. Recheck license paths when a package changes its layout.
 
 For 0.11.0, verify `/workspace.js` and `/workspace.css` in local preview and on the public Hosting domain. Compare the built icon sprite as part of the static asset check. [Workspace navigation](https://github.com/theharithsa/project-atlas/issues/31)
 
