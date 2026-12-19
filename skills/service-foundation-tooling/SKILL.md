@@ -17,9 +17,15 @@ Serve the personal portfolio browser module and the same typed owner endpoint as
 
 Install the root design dependencies with `npm ci --ignore-scripts` before the foundation check. Build the public Astryx assets with `npm run build`. Use `npm run build:hosting` to rebuild the disposable `dist/hosting` directory from [the shared preview inventory](../../scripts/site-files.mjs). Never publish the working site directory. Leave generated assets out of Git.
 
+Update both Astryx packages together and check their peer declarations. Verify [the bundled MIT notice](../../licenses/astryx.txt) against the matching upstream tag on each upgrade. The build reads the checked-in copy so a missing notice in the npm tarballs cannot silently drop attribution.
+
 Load the appearance script from the preview allowlist before styles and app modules. Its control must work while the feed is pending.
 
+Keep the Space Grotesk preload, `@font-face` source and staged filename aligned. Compare the Latin variable WOFF2 and its notice with the last checked build when changing the font package.
+
 The build also extracts the selected Phosphor SVG symbols and includes their MIT notice with the font and Astryx licenses. Serve the sprite at `generated/icons.svg` in preview and Hosting.
+
+Run the Hosting tests after a Fontsource upgrade. Both staged WOFF2 headers and lengths must be valid and the notices must include both complete font licenses.
 
 The preview serves the workspace navigation module, stylesheet and brand mark from the static MIME allowlist in `scripts/serve.mjs`. When an asset moves, update its allowlist entry and exercise the new URL in `tests/http.test.mjs`. Check the favicon, loader and navigation in a fresh and a returning browser. [Brand asset change](https://github.com/theharithsa/project-atlas/pull/22)
 
