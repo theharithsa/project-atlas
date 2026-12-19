@@ -39,3 +39,5 @@ For 0.11.0, open Work with All products, select two boards that reuse a sprint I
 The desktop and phone walkthrough for v0.11.0 includes board-scoped sprint selection, shared links and release provenance. Use it as the baseline for the current navigation. [Merged PR and production verification](https://github.com/theharithsa/project-atlas/pull/32#issuecomment-7122669489)
 
 For v0.12.0, verify a closed sprint link from My portfolio, a missing product and a nested unknown path. Check that the link preserves search and state, the dashboard offers recovery without displaying unrelated totals, and the host retains HTTP 404. Check guide anchors and no-script navigation on narrow screens.
+
+The [v0.12.1 candidate](https://github.com/theharithsa/project-atlas/issues/51) preserves the public routes and settings. Chrome desktop and narrow WebKit exercised post-upgrade sprint search and portfolio sharing locally. Check the published release link and shared sprint on the custom domain after deployment.

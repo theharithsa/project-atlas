@@ -11,6 +11,8 @@ Construct upstream paths from the tracked GitHub owner, confirmed project number
 
 Run `npm ci --prefix functions --engine-strict --ignore-scripts` and `npm test`. Check live coverage when GitHub changes its public presentation. For recovery, redeploy the last known compatible function and lockfile from a checked tag. [Operations](../../docs/delivery.md) · [Continuation](continuation.md)
 
+When updating `firebase-functions`, inspect the generated HTTPS endpoint locally and compare the region, public invocation, memory, timeout and instance limits with the delivery configuration. Test method rejection and retry responses without credentials before considering deployment.
+
 The activity collector aggregates public default-branch commits for verified repositories and indexed public commits for a developer login. Retain partial counts and the original check time when upstream coverage is incomplete. [Activity contract](../../docs/api.md#read-public-commit-activity)
 
 Annual history in `functions/history.js` verifies board membership, pinned repository revisions, search pagination and exact profile day counts. Retain coverage and retry intervals when a year cannot be completed in a single read. [Calendar-year API](../../docs/api.md#calendar-year-history)
@@ -18,3 +20,5 @@ Annual history in `functions/history.js` verifies board membership, pinned repos
 The lifetime collector in `functions/lifetime.js` uses a validated public account creation date and cached annual contribution calendars. Preserve bounded batches, creation-day clipping and coverage counts. [Lifetime contract](../../docs/api.md#lifetime-profile-contributions)
 
 Run the install under the configured Node 22 runtime, then `npm audit --prefix functions --omit=dev`. Keep the database compatibility override only while the newer transitive pair requires a later runtime. Before lifting it, verify a strict clean install, anonymous request tests, the dependency audit and a live shared and owner feed after an authorized deployment.
+
+After an SDK deployment, verify the active function revision separately from the Hosting release. Compare the anonymous portfolio and typed owner endpoints on the custom domain. Check the public issue state against GitHub and record source coverage before closing the release issue.

@@ -15,3 +15,7 @@ Version 0.6.0 adds annual activity routes. Exercise disjoint search partitions, 
 For the lifetime summary, verify every account year, including years with no contributions. Exercise cold partial reads, missing profiles, retries and the New Year transition. [Lifetime issue](https://github.com/theharithsa/project-atlas/issues/17)
 
 The v0.12.0 lock refresh uses websocket-driver 0.8.3 and @firebase/database-compat 2.1.7 with @firebase/database 1.1.5 to support Node 22. Reassess the override on the next SDK or runtime update. The v1 API, shared owners and collector behavior are unchanged.
+
+[Firebase Functions 7.4.1](https://github.com/theharithsa/project-atlas/pull/45) passed a strict Node 22 install. The generated v2 endpoint still declares public invocation, us-east1, 512 MiB, a 100-second timeout and zero to two instances. Recheck the actual deployed revision on the next authorized release.
+
+For [v0.12.1](https://github.com/theharithsa/project-atlas/issues/51), the strict locked Node 22 install and both production dependency audits passed. Keep the existing runtime and database compatibility override. Confirm the active revision, the response to an unexpected query and the rejection of a write during rollout.

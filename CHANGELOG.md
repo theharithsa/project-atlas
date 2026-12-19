@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.1 · 19 December 2026
+
+- Update Astryx Core and Neutral together to 0.7.26 and both variable font packages to 5.3.1. Preserve the Astryx license and verify the complete font notices and WOFF2 file lengths. [Dashboard dependencies](https://github.com/theharithsa/project-atlas/pull/46)
+- Render static controls with matching React and React DOM 19.3.1. Test links, native submit buttons and escaped badge labels. Group future React and Astryx updates by compatible pairs. [Renderer and automation](https://github.com/theharithsa/project-atlas/pull/49)
+- Update Firebase Functions to 7.4.1 on Node 22. Existing public links, owner settings and API schema 1 require no migration. [Feed and release](https://github.com/theharithsa/project-atlas/pull/45) · [Release verification](https://github.com/theharithsa/project-atlas/issues/51)
+
 ## 0.12.0 · 19 December 2026
 
 - Open the [dashboard guide](https://pipeline.theharithsanotes.com/help.html) for sharing, privacy and support. Recover from unknown views, missing projects and broken paths.
