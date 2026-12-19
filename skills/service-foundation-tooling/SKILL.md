@@ -19,6 +19,8 @@ Install the root design dependencies with `npm ci --ignore-scripts` before the f
 
 Load the appearance script from the preview allowlist before styles and app modules. Its control must work while the feed is pending.
 
+Keep the Space Grotesk preload, `@font-face` source and staged filename aligned. Compare the Latin variable WOFF2 and its notice with the last checked build when changing the font package.
+
 The build also extracts the selected Phosphor SVG symbols and includes their MIT notice with the font and Astryx licenses. Serve the sprite at `generated/icons.svg` in preview and Hosting.
 
 The preview serves the workspace navigation module, stylesheet and brand mark from the static MIME allowlist in `scripts/serve.mjs`. When an asset moves, update its allowlist entry and exercise the new URL in `tests/http.test.mjs`. Check the favicon, loader and navigation in a fresh and a returning browser. [Brand asset change](https://github.com/theharithsa/project-atlas/pull/22)
