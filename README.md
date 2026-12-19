@@ -2,7 +2,7 @@
 
 Project Atlas gives product owners and maintainers one place to see what each team has scheduled, which issues still need a plan, what has closed, and which releases have a target date. It reads public GitHub Projects and links each result back to its source. Anyone can use the shared dashboard or build a personal portfolio of public GitHub accounts in their browser, without signing in.
 
-**[Open Project Atlas](https://pipeline.theharithsanotes.com/)** · [Current sprints](https://pipeline.theharithsanotes.com/#sprints) · [Backlog](https://pipeline.theharithsanotes.com/#backlog) · [Issue history](https://pipeline.theharithsanotes.com/#history) · [Release roadmap](https://pipeline.theharithsanotes.com/#roadmap) · [Activity](https://pipeline.theharithsanotes.com/#activity)
+**[Open Project Atlas](https://pipeline.theharithsanotes.com/)** · [Help, privacy and reporting](https://pipeline.theharithsanotes.com/help.html) · [Current sprints](https://pipeline.theharithsanotes.com/#sprints) · [Backlog](https://pipeline.theharithsanotes.com/#backlog) · [Issue history](https://pipeline.theharithsanotes.com/#history) · [Release roadmap](https://pipeline.theharithsanotes.com/#roadmap) · [Activity](https://pipeline.theharithsanotes.com/#activity)
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/images/overview-light.jpg">
@@ -44,7 +44,7 @@ npm start
 Open [localhost:4179](http://127.0.0.1:4179/). The preview reads the owner list from your local checkout. You can try different logins before proposing a shared change. [Owner settings](config/owners.json) To choose a different port, run `npm start -- 4180`. To install the Firebase function dependencies and run the application tests:
 
 ```sh
-npm ci --prefix functions --ignore-scripts
+npm ci --prefix functions --engine-strict --ignore-scripts
 npm test
 ```
 
@@ -58,7 +58,7 @@ The frontend uses Astryx’s Neutral theme in light and dark, CSS tokens and bui
 | [site/](site/) | Themed workspace, interactive workload terrain, contribution calendar, planning and release views |
 | [scripts/build.mjs](scripts/build.mjs) | Build the pinned Astryx CSS, control markup, icon sprite and fonts for Hosting |
 | [functions/](functions/) | GitHub collection, visibility filtering, caching and the public HTTPS handler |
-| [firebase.json](firebase.json) | Dedicated Hosting site, function rewrite and cache headers |
+| [firebase.json](firebase.json) | Dedicated Hosting site, staged public files, function rewrite and cache headers |
 | [docs/api.md](docs/api.md) | API contract, data scope, timestamps and failure behavior |
 | [skills/](skills/README.md) | Contributor and service instructions, updated alongside every repository change |
 | [docs/delivery.md](docs/delivery.md) | Pull request checks, release, Firebase deployment and rollback |

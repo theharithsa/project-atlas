@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.0 · 19 December 2026
+
+- Open the [dashboard guide](https://pipeline.theharithsanotes.com/help.html) for sharing, privacy and support. Recover from unknown views, missing projects and broken paths.
+- Keep the visible board, sprint and issue state when sharing a live view, even as issues close.
+- Stage only reviewed public files for Hosting. Update the feed lockfile, enforce Node 22 compatibility and check both npm dependency trees.
+- Adopt the merged App Launchpad guidance, validate metadata and anchors, and scope GitHub intake to the triggering item. [Audit and release scope](https://github.com/theharithsa/project-atlas/milestone/17)
+
 ## 0.11.0 · 24 November 2026
 
 - Navigate through Overview, Work, Releases and Activity with a persistent product selector, cobalt workspace accents and a separate Sources utility.

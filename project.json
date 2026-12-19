@@ -4,8 +4,8 @@
   "name": "Project Atlas",
   "template": {
     "repository": "theharithsa/app-launchpad-template",
-    "revision": "2e3162b9988a0dec0ec0c1ea12da2e22a5c989fa",
-    "version": "1.14.2"
+    "revision": "7be4cf0126f6c43d02dbcc781d4a44318262b9a7",
+    "version": "1.19.0"
   },
   "decisions": {
     "product": {
@@ -15,7 +15,7 @@
     },
     "stack": {
       "status": "approved",
-      "value": "Dependency-free browser modules and Node.js 22 Firebase function.",
+      "value": "Browser ES modules with a locked Astryx control bundle and a Node.js 22 Firebase function.",
       "approval": "Matches the existing live application and function artifact."
     },
     "hosting": {
@@ -35,7 +35,7 @@
     },
     "license": {
       "status": "approved",
-      "value": "MIT for original source and inherited foundation. Bundled DM Sans retains the SIL Open Font License.",
+      "value": "MIT for original source and inherited foundation. Space Grotesk and JetBrains Mono retain the SIL Open Font License. Preserve Phosphor Icons, Astryx and bundled dependency notices.",
       "approval": "Owner selected MIT for the public Project Atlas repository on 18 November 2026."
     }
   }

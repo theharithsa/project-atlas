@@ -9,6 +9,29 @@ export function dashboardPage(raw, params) {
   return pages.has(raw) ? raw : 'overview';
 }
 
+export function resolveRoute(hash, projects) {
+  const [raw, query = ''] = hash.slice(1).split(/\?(.*)/s);
+  const q = new URLSearchParams(query);
+  const page = dashboardPage(raw,q);
+  const requested = q.get('product');
+  const product = projects.some(p => p.key === requested) ? requested : 'all';
+  let unavailable = null;
+  if (raw && !pages.has(raw)) unavailable = 'View unavailable';
+  else if (requested && requested !== 'all' && product === 'all') unavailable = 'Project unavailable';
+  return {page, product, q, unavailable};
+}
+
+// A default inspector can change after the next feed refresh. Capture what is visible.
+export function withSprintSelection(route, selection) {
+  const q = new URLSearchParams(route.q);
+  if (selection && route.page === 'sprints') {
+    q.set('sprint', selection.sprint);
+    q.set('show', selection.show);
+    if (route.product === 'all') q.set('board', selection.board);
+  }
+  return {...route, q};
+}
+
 const invalidLink = {invalid:true, prefix:'invalid'};
 
 function group(text) {

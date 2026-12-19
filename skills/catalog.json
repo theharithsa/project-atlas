@@ -6,21 +6,21 @@
       "id": "app-launchpad",
       "kind": "workflow",
       "path": ".agents/skills/app-launchpad/SKILL.md",
-      "description": "Overall project discovery and issue-to-release workflow",
+      "description": "Build or adopt an issue-to-release workflow for web, backend, iOS, and Android apps. Use when starting an app, adopting or resuming App Launchpad delivery, or preparing a mobile build, store release, or rollout recovery. Do not use for standalone incident queries or unrelated code changes.",
       "dependsOn": []
     },
     {
       "id": "dt-obs",
       "kind": "workflow",
       "path": ".agents/skills/dt-obs/SKILL.md",
-      "description": "Instrument and verify Dynatrace signals and Thoth execution telemetry.",
+      "description": "Plan, implement and verify Dynatrace browser RUM, OpenTelemetry, business events and delivery telemetry. Use when instrumenting an app, service, worker or CI workflow. Do not use for routine telemetry investigation without instrumentation changes.",
       "dependsOn": []
     },
     {
       "id": "project-design",
       "kind": "workflow",
       "path": "skills/project-design/SKILL.md",
-      "description": "Design product journeys, UI and service contracts before changing application behavior.",
+      "description": "Design product journeys, UI and service contracts.",
       "dependsOn": [
         "app-launchpad",
         "ian-xiaohei-illustrations"
@@ -30,7 +30,7 @@
       "id": "project-implementation",
       "kind": "workflow",
       "path": "skills/project-implementation/SKILL.md",
-      "description": "Implement or enhance application code using the affected service skills and verified contracts.",
+      "description": "Implement application changes using the affected service contracts.",
       "dependsOn": [
         "app-launchpad"
       ]
@@ -39,7 +39,7 @@
       "id": "project-testing",
       "kind": "workflow",
       "path": "skills/project-testing/SKILL.md",
-      "description": "Select and execute meaningful project and service tests, preserving actual results and limitations.",
+      "description": "Select and run meaningful project and service tests.",
       "dependsOn": [
         "app-launchpad"
       ]
@@ -48,7 +48,7 @@
       "id": "project-deployment",
       "kind": "workflow",
       "path": "skills/project-deployment/SKILL.md",
-      "description": "Prepare, execute when authorized, and verify project-specific releases, deployments and rollback.",
+      "description": "Prepare, execute and verify authorized releases and rollback.",
       "dependsOn": [
         "app-launchpad"
       ]
@@ -57,7 +57,7 @@
       "id": "project-observability",
       "kind": "workflow",
       "path": "skills/project-observability/SKILL.md",
-      "description": "Maintain service runtime and development lifecycle observability with bounded verification evidence.",
+      "description": "Maintain Dynatrace runtime and development lifecycle instrumentation.",
       "dependsOn": [
         "app-launchpad",
         "dt-obs"
@@ -67,7 +67,7 @@
       "id": "project-handoff",
       "kind": "workflow",
       "path": "skills/project-handoff/SKILL.md",
-      "description": "Resume work or leave a verified continuation record for the next AI agent.",
+      "description": "Resume work or record verified context for the next agent.",
       "dependsOn": [
         "app-launchpad"
       ]
@@ -76,7 +76,7 @@
       "id": "service-foundation-tooling",
       "kind": "service",
       "path": "skills/service-foundation-tooling/SKILL.md",
-      "description": "Maintain the foundation-tooling service; read its implementation and continuation context.",
+      "description": "Maintain Project Atlas repository checks, service registration and GitHub intake workflows.",
       "dependsOn": [
         "project-implementation",
         "project-testing",
@@ -88,14 +88,14 @@
       "id": "ian-xiaohei-illustrations",
       "kind": "workflow",
       "path": "skills/ian-xiaohei-illustrations/SKILL.md",
-      "description": "Ian/Xiaohei explanatory illustrations for useful documentation and website visuals; select by content need.",
+      "description": "Generate Ian-style English article illustrations. Use for user requests that need weird, clean, hand-drawn body images, article illustrations, shot lists, or edit/remove-title tasks for English articles, posts, blogs, Notion docs, workflows, methods, structures, states, metaphors, or viewpoints. Default to the Xiaohei IP, pure white hand-drawn look, sparse red/orange/blue annotations, and a clean but imaginative visual style. Do not use for generic illustration, PPT, commercial brand art, children's cartoons, or non-Xiaohei image requests unless the user explicitly asks for Ian/Xiaohei style.",
       "dependsOn": []
     },
     {
       "id": "project-documentation",
       "kind": "workflow",
       "path": "skills/project-documentation/SKILL.md",
-      "description": "Maintain project and user documentation with accurate examples, useful illustrations and versioned handoff context.",
+      "description": "Update project documentation from actual behavior and decisions.",
       "dependsOn": [
         "app-launchpad",
         "ian-xiaohei-illustrations"
@@ -105,7 +105,7 @@
       "id": "service-portfolio-feed",
       "kind": "service",
       "path": "skills/service-portfolio-feed/SKILL.md",
-      "description": "Maintain the portfolio-feed service; read its implementation and continuation context.",
+      "description": "Maintain the anonymous public GitHub collector, portfolio cache and Firebase HTTPS function.",
       "dependsOn": [
         "project-implementation",
         "project-testing",
@@ -117,7 +117,7 @@
       "id": "service-dashboard-web",
       "kind": "service",
       "path": "skills/service-dashboard-web/SKILL.md",
-      "description": "Maintain the dashboard-web service; read its implementation and continuation context.",
+      "description": "Maintain the Project Atlas interface, planning rules and public static assets.",
       "dependsOn": [
         "project-implementation",
         "project-testing",
@@ -139,6 +139,11 @@
         "scripts/check.sh",
         "scripts/check_skill_updates.py",
         "scripts/build.mjs",
+        "scripts/stage-hosting.mjs",
+        "scripts/site-files.mjs",
+        "scripts/serve.mjs",
+        "scripts/github_intake.py",
+        "scripts/template_upgrade.py",
         "scripts/add_service_skill.py",
         "scripts/repository_ruleset.py"
       ],
@@ -194,6 +199,9 @@
       ],
       "entrypoints": [
         "site/index.html",
+        "site/help.html",
+        "site/404.html",
+        "site/work.js",
         "site/app.js",
         "site/model.js",
         "site/portfolio.js",

@@ -85,7 +85,13 @@ test('a fresh local preview serves the frontend and keeps local files outside it
   }
   assert.equal((await fetch(origin + '/api/v1/portfolio',{method:'POST'})).status,405);
   const config = JSON.parse(await readFile(new URL('../firebase.json', import.meta.url),'utf8'));
-  assert.equal(config.hosting.public,'site');
+  assert.equal(config.hosting.public,'dist/hosting');
+  assert.deepEqual(config.hosting.predeploy, ['npm run build:hosting']);
+  assert.match(await (await fetch(origin + '/help.html')).text(), /id="privacy"/);
+  const missing = await fetch(origin + '/removed/board');
+  assert.equal(missing.status,404);
+  assert.match(await missing.text(), /href="\/help.html"/);
+  assert.equal((await fetch(origin + '/removed/board',{method:'HEAD'})).status,404);
   assert.equal(config.hosting.rewrites.find(r => r.source === '/api/v1/developers/**')?.function.functionId,'atlasPublicFeed');
   assert.equal(config.hosting.rewrites.find(r => r.source === '/api/v1/owners/**')?.function.functionId,'atlasPublicFeed');
   assert.equal(config.hosting.rewrites.find(r => r.source === '/api/v1/portfolio')?.function.functionId,'atlasPublicFeed');

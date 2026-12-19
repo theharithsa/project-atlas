@@ -29,3 +29,5 @@ Version 0.10.2 aligns native selects, text fields and their icons on a 44px cont
 For 0.11.0, open Work with All products, select two boards that reuse a sprint ID, then switch product and navigate Back. Check the desktop inspector and the phone return link. Compare planned milestones with the latest published tags. [Navigation issue](https://github.com/theharithsa/project-atlas/issues/31)
 
 The desktop and phone walkthrough for v0.11.0 includes board-scoped sprint selection, shared links and release provenance. Use it as the baseline for the current navigation. [Merged PR and production verification](https://github.com/theharithsa/project-atlas/pull/32#issuecomment-7122669489)
+
+For v0.12.0, verify a closed sprint link from My portfolio, a missing product and a nested unknown path. Check that the link preserves search and state, the dashboard offers recovery without displaying unrelated totals, and the host retains HTTP 404. Check guide anchors and no-script navigation on narrow screens.
