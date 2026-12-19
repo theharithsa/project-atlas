@@ -24,6 +24,6 @@
     "@phosphor-icons/core": "2.1.1",
     "@stylexjs/stylex": "0.19.2",
     "react": "19.2.9",
-    "react-dom": "19.2.9"
+    "react-dom": "19.3.1"
   }
 }
