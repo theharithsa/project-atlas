@@ -2,9 +2,10 @@ name: Assign project milestones
 on:
   issues:
     types: [opened, reopened, closed, demilestoned]
-  # A later removal of a PR milestone is covered by the open-work repair.
-  pull_request_target:
-    types: [opened, reopened, closed]
+  # PR checks stay read-only. This workflow consumes only GitHub's PR reference.
+  workflow_run:
+    workflows: ["Project Atlas CI"]
+    types: [completed]
   schedule:
     - cron: '23 4 * * *'
   workflow_dispatch:
@@ -15,11 +16,12 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: project-milestone-assignment-${{ github.event.issue.number || github.event.pull_request.number || 'repair' }}
+  group: project-milestone-assignment-${{ github.event.issue.number || github.event.workflow_run.id || 'repair' }}
   cancel-in-progress: false
 
 jobs:
   assign:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
