@@ -19,3 +19,5 @@ For 0.11.0, verify `/workspace.js` and `/workspace.css` in local preview and on 
 For the skill-update check, run `python3 scripts/check_skill_updates.py --base v0.10.2 --head v0.11.0` to replay the navigation release that updated both service skills. Use `--base v0.10.0 --head v0.10.1` to replay a loading change that updated only the dashboard continuation and catalog. The latter should name the missing dashboard skill. [Maintenance issue](https://github.com/theharithsa/project-atlas/issues/35)
 
 In v0.12.0, preview and Hosting share an explicit asset inventory. Build from the checked tree and compare staged files to the public response bodies. Recheck intake on the next issue event and manual repair with a preassigned milestone. The default-branch workflow must never execute PR code with write permissions.
+
+The public repository blocked the previous PR event before jobs could start. Check the milestone workflow triggered by a completed PR run and confirm its item in GitHub. Use workflow dispatch to repair open items skipped during the change. Keep the repository’s public Actions restrictions enabled.
