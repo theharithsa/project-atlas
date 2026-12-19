@@ -20,3 +20,5 @@ Annual history in `functions/history.js` verifies board membership, pinned repos
 The lifetime collector in `functions/lifetime.js` uses a validated public account creation date and cached annual contribution calendars. Preserve bounded batches, creation-day clipping and coverage counts. [Lifetime contract](../../docs/api.md#lifetime-profile-contributions)
 
 Run the install under the configured Node 22 runtime, then `npm audit --prefix functions --omit=dev`. Keep the database compatibility override only while the newer transitive pair requires a later runtime. Before lifting it, verify a strict clean install, anonymous request tests, the dependency audit and a live shared and owner feed after an authorized deployment.
+
+After an SDK deployment, verify the active function revision separately from the Hosting release. Compare the anonymous portfolio and typed owner endpoints on the custom domain. Check the public issue state against GitHub and record source coverage before closing the release issue.

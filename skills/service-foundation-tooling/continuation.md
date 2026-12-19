@@ -31,3 +31,5 @@ In v0.12.0, preview and Hosting share an explicit asset inventory. Build from th
 The public repository blocked the previous PR event before jobs could start. Check the milestone workflow triggered by a completed PR run and confirm its item in GitHub. Use workflow dispatch to repair open items skipped during the change. Keep the repository’s public Actions restrictions enabled.
 
 The separate React DOM proposal could not install against the previous React. [PR #49](https://github.com/theharithsa/project-atlas/pull/49) includes both dependency commits and groups future renderer and theme updates. Check the next scheduled proposals for pair coverage.
+
+The [v0.12.1 release record](https://github.com/theharithsa/project-atlas/issues/51) covers the combined branches. The locked Node 22 build stages 26 files. Check the next scheduled React and Astryx updates for paired versions and review the new dependency checks before accepting them.

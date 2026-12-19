@@ -6,6 +6,8 @@
 | Portfolio feed | theharithsa | Firebase HTTPS function in `functions/`; shared users and organizations in [config/owners.json](../config/owners.json), anonymous portfolio, repository history, developer commit search and public profile calendar reads from account creation with bounded in-memory caches | [Skill](../skills/service-portfolio-feed/SKILL.md) · [Continuation](../skills/service-portfolio-feed/continuation.md) |
 | Repository tooling | theharithsa | Local and CI checks, service registration, event-scoped intake, public file staging and opt-in branch rules | [Skill](../skills/service-foundation-tooling/SKILL.md) · [Continuation](../skills/service-foundation-tooling/continuation.md) |
 
+React and React DOM render controls at build time. The [build](../scripts/build.mjs) includes local font notices and the [Astryx license](../licenses/astryx.txt). The [staging step](../scripts/stage-hosting.mjs) uses the same [public inventory](../scripts/site-files.mjs) as preview. Only the feed uses the Firebase Functions SDK.
+
 The local preview in `scripts/serve.mjs` serves the same web files and imports the collector directly. The optional `scripts/snapshot.py` tool is for a maintainer comparing the authenticated GitHub view. Its output may include private planning data and stays in the ignored `local-archive/` directory. It is outside Hosting, repository releases and the public feed.
 
 The service catalog is the machine-readable ownership record. Update the matching skill and continuation with material changes. [Catalog](../skills/catalog.json) · [API](api.md) · [Operations](delivery.md)

@@ -30,6 +30,10 @@ Project Atlas gives product owners and maintainers one place to see what each te
 
 While the page is visible it checks boards every minute. Repository milestones and release tags refresh on demand every three minutes. Recent commit activity refreshes hourly on demand. Longer windows load historical years when selected. Completed past years refresh daily. Workload counts exclude pull requests, archived entries and parent rollups. Atlas discovers open public boards under the configured users and organizations every ten minutes. It checks for changes to the shared owner settings every five minutes while the dashboard is in use. The dashboard also tracks its own work. [Atlas sprint](https://pipeline.theharithsanotes.com/#sprints?product=theharithsa-5) · [Atlas planning board](https://github.com/users/theharithsa/projects/5) · [Dashboard guide](docs/handbook.md)
 
+## Release v0.12.1
+
+This maintenance release updates the dashboard controls, local fonts and Firebase Functions SDK. Existing portfolio links, saved settings and public API routes keep working without migration. [Release notes](CHANGELOG.md#0121--19-december-2026) · [Verification record](https://github.com/theharithsa/project-atlas/issues/51)
+
 ## Run locally
 
 Use Node.js 22 and a network connection to GitHub. The local server uses the same public collector as the deployed site.
@@ -41,7 +45,7 @@ npm ci --ignore-scripts
 npm start
 ```
 
-Open [localhost:4179](http://127.0.0.1:4179/). The preview reads the owner list from your local checkout. You can try different logins before proposing a shared change. [Owner settings](config/owners.json) To choose a different port, run `npm start -- 4180`. To install the Firebase function dependencies and run the application tests:
+Open [localhost:4179](http://127.0.0.1:4179/). The preview reads the owner list from your local checkout. You can try different logins before proposing a shared change. [Owner settings](config/owners.json) To choose a different port, run `npm start -- 4180`. To test the application, install the locked function dependencies under Node 22 and run the suite.
 
 ```sh
 npm ci --prefix functions --engine-strict --ignore-scripts
@@ -57,6 +61,7 @@ The frontend uses Astryx’s Neutral theme in light and dark, CSS tokens and bui
 | [config/owners.json](config/owners.json) | Shared GitHub users and organizations, applied after merge without a Firebase deployment |
 | [site/](site/) | Themed workspace, interactive workload terrain, contribution calendar, planning and release views |
 | [scripts/build.mjs](scripts/build.mjs) | Build the pinned Astryx CSS, control markup, icon sprite and fonts for Hosting |
+| [scripts/stage-hosting.mjs](scripts/stage-hosting.mjs) | Rebuild the public directory from the [reviewed inventory](scripts/site-files.mjs) with `npm run build:hosting` |
 | [functions/](functions/) | GitHub collection, visibility filtering, caching and the public HTTPS handler |
 | [firebase.json](firebase.json) | Dedicated Hosting site, staged public files, function rewrite and cache headers |
 | [docs/api.md](docs/api.md) | API contract, data scope, timestamps and failure behavior |
@@ -67,4 +72,4 @@ To report a mismatch, include the public board or milestone link, the active das
 
 ## License
 
-Project Atlas and the inherited App Launchpad foundation are MIT licensed. Astryx and Phosphor Icons are MIT licensed. Space Grotesk and JetBrains Mono are distributed under the SIL Open Font License 1.1. [MIT license](LICENSE) · [Bundled notices](https://pipeline.theharithsanotes.com/generated/licenses.txt) · [Template provenance](docs/versioning.md)
+Project Atlas and the inherited App Launchpad foundation are MIT licensed. [Astryx](licenses/astryx.txt) and Phosphor Icons are MIT licensed. Space Grotesk and JetBrains Mono are distributed under the SIL Open Font License 1.1. [MIT license](LICENSE) · [Bundled notices](https://pipeline.theharithsanotes.com/generated/licenses.txt) · [Template provenance](docs/versioning.md)

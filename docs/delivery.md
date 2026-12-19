@@ -15,6 +15,12 @@ New items start in Todo. Reopened issues and PRs return to Todo. Closing work or
 
 For a settings-only PR, edit the user and organization arrays and run the normal checks. On merge, the running collector will read the published file during its next settings refresh. Verify the active lists and board coverage on **Data sources**. To undo the change, revert the settings edit through a checked PR. [Shared owner file](../config/owners.json) · [Data sources](https://pipeline.theharithsanotes.com/#sources)
 
+## Dependency releases
+
+Use the root [Dependabot groups](../.github/dependabot.yml) to review React with React DOM and Astryx Core with Neutral. If a PR incorporates another dependency branch, verify the included commits and review the combined lockfile. Merge the branch that contains the complete change. Check the state of included PRs on GitHub before taking further action.
+
+Bring each remaining branch up to date with protected `main` and recheck its new commit. Compare the final merge tree with the tested candidate. Match the package and lockfile versions to the changelog and release tag. [Dependency checks](testing.md#dependency-verification)
+
 ## Deploy the checked source to Firebase
 
 The GitHub workflow runs checks. A maintainer with deployment access runs Firebase CLI from the reviewed revision after production deployment is authorized.
@@ -29,8 +35,10 @@ The GitHub workflow runs checks. A maintainer with deployment access runs Fireba
 
 ```sh
 npm ci --ignore-scripts
-npm ci --prefix functions --ignore-scripts
-npm test
+npm ci --prefix functions --engine-strict --ignore-scripts
+npm audit --omit=dev
+npm audit --prefix functions --omit=dev
+sh scripts/check.sh
 firebase deploy --project the-harithsa-notes-94 --only functions:project-atlas,hosting:the-harithsa-notes-pipeline
 ```
 

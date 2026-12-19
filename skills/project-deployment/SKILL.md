@@ -11,3 +11,4 @@ description: Prepare, execute and verify authorized releases and rollback.
 - Record source/deployment/runtime states separately. [Evidence](../../.agents/skills/app-launchpad/references/evidence.md).
 
 - For Atlas, rebuild the [Hosting inventory](../../scripts/site-files.mjs) from a clean, checked revision. Follow the [named deployment targets](../../docs/delivery.md). Verify the Hosting version, function revision, matching public assets, recovery status and anonymous feed independently.
+- For overlapping dependency branches, confirm which commits the combined PR contains, then recheck each remaining PR against the latest main. Compare the final merge tree with the candidate and record the application version, previous Hosting version and function revision on the release issue before publishing.

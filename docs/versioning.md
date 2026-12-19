@@ -6,6 +6,10 @@ GitHub generated this repository from App Launchpad template version `1.14.2`, c
 
 Adopt future template changes selectively through an issue-linked PR. Compare the current and proposed upstream commits, preserve the product’s services and settings, and update the recorded template revision after validation.
 
+## v0.12.1 maintenance release
+
+The [release record](https://github.com/theharithsa/project-atlas/issues/51) tracks the merged source, checks and production revisions. The root package and lockfile carry the application version. The [public feed](api.md) remains at schema 1. The reviewed template revision is unchanged.
+
 ## v0.12.0 audit
 
 On 19 December 2026 the latest published template was [v1.14.3](https://github.com/theharithsa/app-launchpad-template/releases/tag/v1.14.3). Atlas adopted the public help and recovery guidance for its existing Firebase dashboard. The [merged template revision](https://github.com/theharithsa/app-launchpad-template/tree/7be4cf0126f6c43d02dbcc781d4a44318262b9a7) identifies itself as 1.19.0. Versions 1.15 through 1.19 were marked unreleased in that revision.

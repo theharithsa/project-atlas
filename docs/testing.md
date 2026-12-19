@@ -42,6 +42,14 @@ In Light, check the white canvas during loading, on the dashboard and in the sha
 
 For workspace navigation, open Work from Overview after choosing a timeframe. Inspect sprints with the same native ID on two different boards, switch products and use Back. Verify that the product scope, sprint state, search and issue page return to their previous values. On a narrow viewport open a row, return to its list, then open a personal sprint link in another browsing context. On Releases compare Planned milestones with the latest published tag for each selected repository, including missing dates and empty results.
 
+## Dependency verification
+
+Run `npm ls --all` and `npm ls --prefix functions --all` after the locked installs. Resolve peer mismatches in the manifest and lockfile. React and React DOM must match exactly for the static renderer. Verify the theme’s required version of Astryx Core before building.
+
+The [renderer tests](../tests/rendered-controls.test.mjs) check activity navigation, owner submission, sharing and escaped badge text and titles. The [Hosting tests](../tests/hosting.test.mjs) verify WOFF2 headers, lengths and complete font notices. The [HTTP tests](../tests/http.test.mjs) check the served [Astryx notice](../licenses/astryx.txt). Confirm the upstream license at the selected tag when updating the checked-in copy.
+
+In desktop and narrow browser layouts, wait for both local fonts, inspect the hero and controls, search a sprint and reopen its shared URL. For a Firebase SDK update, compare the function’s runtime and region with the [deployment settings](delivery.md) and check the anonymous feed and rejection of writes.
+
 ## Release walkthrough
 
 `npm test` builds a clean Hosting directory. Tests add unreviewed and stale files to a temporary site and check that neither reaches the staged output. Removing a required file must stop staging. The integrated check also validates metadata, local fragments, service skill descriptions and GitHub event handling.
