@@ -45,9 +45,22 @@ def api(endpoint, *, method='GET', payload=None, paginate=False):
 
 
 def items_for_event(repo, mode, event, payload, request):
-    if event in ('issues', 'pull_request_target'):
-        key = 'issue' if event == 'issues' else 'pull_request'
-        number = payload.get(key, {}).get('number')
+    if event == 'workflow_run':
+        run = payload.get('workflow_run', {})
+        if mode != 'milestones' or run.get('event') != 'pull_request':
+            return []
+        # Fork runs can lack a PR reference. Leave those for open-work repair.
+        # Never consume artifacts, branch names or code from the originating run.
+        refs = run.get('pull_requests') or []
+        if len(refs) != 1:
+            return []
+        number = refs[0].get('number')
+        if type(number) is not int or number <= 0:
+            raise ValueError('workflow_run: missing valid PR number')
+        item = request(f'{repo}/issues/{number}')
+        return [item] if 'pull_request' in item and item.get('state') == 'open' else []
+    if event == 'issues':
+        number = payload.get('issue', {}).get('number')
         if type(number) is not int or number <= 0:
             raise ValueError(f'{event}: missing valid item number')
         return [request(f'{repo}/issues/{number}')]
