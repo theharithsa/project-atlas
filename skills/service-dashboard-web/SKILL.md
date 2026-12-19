@@ -25,6 +25,8 @@ Use `deliveryTimeframe` for Overview and its date-sensitive drilldowns. The visi
 
 Light uses white page, card and field surfaces. Keep the selected value in the native select. Shared field geometry and focus styles live in `site/console.css`. Project badges derive their initials from discovered board names.
 
+Check JetBrains Mono on the sprint search, the selected dropdown value and the share dialog. Verify the variable font loads from the same origin and leaves room for the leading icon and caret at phone width.
+
 ## Navigation and first load
 
 Overview, Work, Releases and Activity are the four main destinations. Sources opens owner settings and feed coverage. In Work, an All products sprint link carries the board key as well as the board-local sprint ID. Preserve that distinction when changing `site/workspace.js` or the sprint inspector. Check two boards with the same native sprint ID, browser Back and a personal share link. On a phone, Back to sprints returns to the list. Under Releases, Planned uses milestones and Published uses the latest public release per linked repository. [Dashboard guide](../../docs/handbook.md)

@@ -30,6 +30,8 @@ Version 0.10.1 carries the map design through a cold board read. Hold the first 
 
 Version 0.10.2 aligns native selects, text fields and their icons on a 44px control. Verify both appearances, long option names, the keyboard menu, search, developer and owner entry, and sharing at desktop and phone widths. [Controls issue](https://github.com/theharithsa/project-atlas/issues/29)
 
+[JetBrains Mono 5.3.1](https://github.com/theharithsa/project-atlas/pull/44) kept the staged font and notices byte-identical. Chrome and WebKit loaded both local faces. On the next change, compare the compiled files and verify field alignment at 375 px.
+
 For 0.11.0, open Work with All products, select two boards that reuse a sprint ID, then switch product and navigate Back. Check the desktop inspector and the phone return link. Compare planned milestones with the latest published tags. [Navigation issue](https://github.com/theharithsa/project-atlas/issues/31)
 
 The desktop and phone walkthrough for v0.11.0 includes board-scoped sprint selection, shared links and release provenance. Use it as the baseline for the current navigation. [Merged PR and production verification](https://github.com/theharithsa/project-atlas/pull/32#issuecomment-7122669489)
