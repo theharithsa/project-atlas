@@ -6,5 +6,5 @@
   "engines": { "node": "22" },
   "scripts": { "test": "node --test test/*.test.js" },
   "overrides": { "@firebase/database-compat": "2.1.7" },
-  "dependencies": { "firebase-functions": "7.4.0" }
+  "dependencies": { "firebase-functions": "7.4.1" }
 }
