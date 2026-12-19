@@ -159,7 +159,7 @@
         "sh scripts/check.sh"
       ],
       "continuation": "skills/service-foundation-tooling/continuation.md",
-      "lastReviewedRevision": "a25901ab16db90e6c7fcc7a95eb457b3e8b51556"
+      "lastReviewedRevision": "c12b2bad1c4929ac76b1c583447af47b8a9ff74d"
     },
     {
       "id": "portfolio-feed",
@@ -189,7 +189,7 @@
         "npm test"
       ],
       "continuation": "skills/service-portfolio-feed/continuation.md",
-      "lastReviewedRevision": "46081e276fd7400701788865856fcbfd1e9a8553"
+      "lastReviewedRevision": "c12b2bad1c4929ac76b1c583447af47b8a9ff74d"
     },
     {
       "id": "dashboard-web",
@@ -229,7 +229,7 @@
         "npm test"
       ],
       "continuation": "skills/service-dashboard-web/continuation.md",
-      "lastReviewedRevision": "46081e276fd7400701788865856fcbfd1e9a8553"
+      "lastReviewedRevision": "c12b2bad1c4929ac76b1c583447af47b8a9ff74d"
     }
   ]
 }
