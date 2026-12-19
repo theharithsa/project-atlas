@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.26",
-    "@astryxdesign/theme-neutral": "0.7.16",
+    "@astryxdesign/theme-neutral": "0.7.26",
     "@fontsource-variable/jetbrains-mono": "5.3.0",
     "@fontsource-variable/space-grotesk": "5.3.0",
     "@phosphor-icons/core": "2.1.1",

@@ -17,6 +17,8 @@ Serve the personal portfolio browser module and the same typed owner endpoint as
 
 Install the root design dependencies with `npm ci --ignore-scripts` before the foundation check. Build the public Astryx assets with `npm run build`. Use `npm run build:hosting` to rebuild the disposable `dist/hosting` directory from [the shared preview inventory](../../scripts/site-files.mjs). Never publish the working site directory. Leave generated assets out of Git.
 
+Update both Astryx packages together and check their peer declarations. Verify [the bundled MIT notice](../../licenses/astryx.txt) against the matching upstream tag on each upgrade. The build reads the checked-in copy so a missing notice in the npm tarballs cannot silently drop attribution.
+
 Load the appearance script from the preview allowlist before styles and app modules. Its control must work while the feed is pending.
 
 The build also extracts the selected Phosphor SVG symbols and includes their MIT notice with the font and Astryx licenses. Serve the sprite at `generated/icons.svg` in preview and Hosting.
