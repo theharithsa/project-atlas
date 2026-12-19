@@ -11,6 +11,8 @@ Use [GitHub intake](../../scripts/github_intake.py) for event-specific classific
 
 Run `sh scripts/check.sh` with Python 3.11+ and Node 22. Keep test commands and CI aligned across Linux and Windows. [Testing](../../docs/testing.md) · [Continuation](continuation.md)
 
+Pin `react` and `react-dom` to identical versions. A successful installation alone can miss a mismatch that stops `react-dom/server` during the static control build. Run `npm run build:hosting` and the rendered control tests on Node 22.
+
 The preview server in `scripts/serve.mjs` reads the owner file from the local checkout. It calls the production settings validator and GitHub collector. [Preview guide](../../README.md#run-locally)
 
 Serve the personal portfolio browser module and the same typed owner endpoint as Hosting from local preview. Keep the static allowlist and Firebase rewrites covered by the HTTP suite.

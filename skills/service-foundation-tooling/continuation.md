@@ -4,6 +4,8 @@ The [adoption record](../../docs/versioning.md) identifies the upstream revision
 
 Use the issue, pull request, Actions run and tag as the authoritative source for their own lifecycle state. Verify actual branch rules and deployment details when changing release mechanics. [Import issue](https://github.com/theharithsa/project-atlas/issues/1) · [Actions](https://github.com/theharithsa/project-atlas/actions/workflows/foundation.yml)
 
+[React 19.3.1](https://github.com/theharithsa/project-atlas/pull/48) and [React DOM 19.3.1](https://github.com/theharithsa/project-atlas/pull/49) build together. The staged dashboard matched the previous build byte for byte. On the next update, verify both exact versions and the scheduler lock entry.
+
 For 0.3.0, try settings variations in an isolated preview checkout. Verify an organization-only file and two empty arrays, then run the integrated check. [Settings file](../../config/owners.json)
 
 Version 0.4.0 adds the public owner route and browser module to local preview. Compare the shared route and one external owner route on both preview and the live domain. [Testing](../../docs/testing.md)
