@@ -4,6 +4,8 @@ The [adoption record](../../docs/versioning.md) identifies the upstream revision
 
 Use the issue, pull request, Actions run and tag as the authoritative source for their own lifecycle state. Verify actual branch rules and deployment details when changing release mechanics. [Import issue](https://github.com/theharithsa/project-atlas/issues/1) · [Actions](https://github.com/theharithsa/project-atlas/actions/workflows/foundation.yml)
 
+[React 19.3.1](https://github.com/theharithsa/project-atlas/pull/48) and [React DOM 19.3.1](https://github.com/theharithsa/project-atlas/pull/49) build together. The staged dashboard matched the previous build byte for byte. On the next update, verify both exact versions and the scheduler lock entry.
+
 For 0.3.0, try settings variations in an isolated preview checkout. Verify an organization-only file and two empty arrays, then run the integrated check. [Settings file](../../config/owners.json)
 
 Version 0.4.0 adds the public owner route and browser module to local preview. Compare the shared route and one external owner route on both preview and the live domain. [Testing](../../docs/testing.md)
@@ -27,3 +29,5 @@ For the skill-update check, run `python3 scripts/check_skill_updates.py --base v
 In v0.12.0, preview and Hosting share an explicit asset inventory. Build from the checked tree and compare staged files to the public response bodies. Recheck intake on the next issue event and manual repair with a preassigned milestone. The default-branch workflow must never execute PR code with write permissions.
 
 The public repository blocked the previous PR event before jobs could start. Check the milestone workflow triggered by a completed PR run and confirm its item in GitHub. Use workflow dispatch to repair open items skipped during the change. Keep the repository’s public Actions restrictions enabled.
+
+The separate React DOM proposal could not install against the previous React. [PR #49](https://github.com/theharithsa/project-atlas/pull/49) includes both dependency commits and groups future renderer and theme updates. Check the next scheduled proposals for pair coverage.
