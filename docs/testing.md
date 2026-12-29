@@ -79,3 +79,5 @@ For release, deploy the owner routes before the web assets. Recheck the membersh
 After the locked Functions install, run `node --test tests/sync.test.mjs`. The suite uses fixtures for private and public sources, paginated responses, replay, throttling, partial ingestion and lease contention. It verifies the generated function bindings, visibility changes during an inspection, failure redaction and absence of private Hosting routes. No secrets or network writes are required.
 
 For an approved activation, follow the [operator checks](observability.md#verification-and-recovery). Confirm the expected owner inventory with the actual runtime credential. Keep scheduler execution, HTTP acceptance and searchable Dynatrace logs as separate results. Record aggregate counts only in public evidence.
+
+Check the private checkpoint prefix, a denied unrelated key, concurrent and stale writes, platform and classic authorization schemes, and the source event field. Confirm that a synthetic transport probe cannot count as a GitHub delivery.

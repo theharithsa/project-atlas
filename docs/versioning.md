@@ -8,7 +8,7 @@ Adopt future template changes selectively through an issue-linked PR. Compare th
 
 ## v0.14.0 delivery and builds
 
-[PR #56](https://github.com/theharithsa/project-atlas/pull/56) adds SDLC, Builds, and project build summaries. The existing schema 1 feed gains [public delivery paths](api.md#public-delivery-evidence). Release the public function and verify its routes before switching Hosting. Shared owner settings, links and existing portfolio responses need no migration. Roll back Hosting and the matching public function together. The [optional export](observability.md) uses separate runtime identities, secret bindings, Firestore cursors and an explicitly approved destination. A public web release alone does not start the schedule.
+[PR #56](https://github.com/theharithsa/project-atlas/pull/56) adds SDLC, Builds, and project build summaries. The existing schema 1 feed gains [public delivery paths](api.md#public-delivery-evidence). Release the public function and verify its routes before switching Hosting. Shared owner settings, links and existing portfolio responses need no migration. Roll back Hosting and the matching public function together. The [optional export](observability.md) uses separate runtime identities, secret bindings, private storage cursors and an explicitly approved destination. A public web release alone does not start the schedule.
 
 ## v0.13.0 repository insights
 

@@ -1,3 +1,4 @@
+import { checkpointStore } from '../functions/sync-storage.js';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -89,7 +90,10 @@ const sleep = async () => {};
 test('deploying the public feed requires no codebase-wide secret parameters', () => {
   const requireFunction = createRequire(new URL('../functions/index.js', import.meta.url));
   const { declaredParams } = requireFunction('firebase-functions/params');
-  assert.deepEqual(declaredParams.filter((param) => param.type === 'secret'), []);
+  assert.deepEqual(
+    declaredParams.filter((param) => param.type === 'secret'),
+    [],
+  );
 });
 
 test('only the scheduled worker binds both secrets and only the public feed has a Hosting rewrite', async () => {
@@ -309,7 +313,7 @@ test('completed attempts log numeric timing and attribution without free text, U
   const details = await inspectRun(client, detailRoute(privatePath, scope));
   const logs = buildLogs(repo, run, details);
   assert.deepEqual(
-    logs.map((row) => row['event.type']),
+    logs.map((row) => row['atlas.event_type']),
     ['github.run', 'github.job', 'github.step', 'github.artifact'],
   );
   assert.equal(logs[0]['github.start_delay_ms'], 3000);
@@ -343,7 +347,7 @@ test('pending runs are revisited after a boundary and previous attempts have dis
     pages: async (p) => (p.includes('/attempts/2/') ? [{ ...job, run_attempt: 2, id: 101 }] : later.pages(p)),
   };
   const result = await streams.builds(recent, repo, start, end);
-  const runs = result.logs.filter((l) => l['event.type'] === 'github.run');
+  const runs = result.logs.filter((l) => l['atlas.event_type'] === 'github.run');
   assert.deepEqual(
     runs.map((l) => l['github.run.attempt']),
     [1, 2],
@@ -401,7 +405,7 @@ test('work, releases, deployments and commits export bounded evidence and honor 
   };
   const work = await streams.work(api, repo, start, end);
   assert.deepEqual(
-    work.logs.map((l) => l['event.type']),
+    work.logs.map((l) => l['atlas.event_type']),
     ['github.issue.snapshot', 'github.pull_request.snapshot', 'github.review'],
   );
   const releases = await streams.releases(api, repo, start, end);
@@ -453,12 +457,13 @@ function fakeDb() {
   const docs = new Map();
   return {
     docs,
-    collection: (name) => ({ doc: (key) => name + '/' + key }),
-    runTransaction: async (fn) =>
-      fn({
-        get: async (ref) => ({ data: () => structuredClone(docs.get(ref)) }),
-        set: (ref, value) => docs.set(ref, structuredClone(value)),
-      }),
+    read: async (key) => structuredClone(docs.get(key) || { generation: '0', value: null }),
+    replace: async (key, expected, value) => {
+      if ((docs.get(key)?.generation ?? '0') !== expected) throw new SyncError('lease_lost');
+      const generation = String(Number(expected) + 1);
+      docs.set(key, { generation, value: structuredClone(value) });
+      return generation;
+    },
   };
 }
 test('checkpoint leases reject overlaps and stale writes without storing names or payloads', async () => {
@@ -536,7 +541,7 @@ test('disabled issues can still supply changed PRs, while unexpected denials ret
     get: async () => ({ number: 9, updated_at: at(100), state: 'open' }),
   };
   const result = await streams.work(api, { ...repo, hasIssues: false }, start, end);
-  assert.equal(result.logs[0]['event.type'], 'github.pull_request.snapshot');
+  assert.equal(result.logs[0]['atlas.event_type'], 'github.pull_request.snapshot');
   await assert.rejects(streams.work(api, { ...repo, hasIssues: true }, start, end), { status: 404 });
 });
 
@@ -564,9 +569,74 @@ test('404s produce one coverage warning per window, hold the cursor and recover 
   };
   assert.equal((await runSync(config)).unavailable, 2);
   await runSync(config);
-  assert.equal(sent.filter((x) => x['event.type'] === 'github.collection.unavailable').length, 2);
+  assert.equal(sent.filter((x) => x['atlas.event_type'] === 'github.collection.unavailable').length, 2);
   available = true;
   const recovered = await runSync({ ...config, scheduleTime: at(14400000) });
   assert.equal(recovered.unavailable, 0);
   assert.deepEqual(starts, [start, start, start, start]);
+});
+
+test('platform ingestion uses Bearer and preserves the event type outside reserved Dynatrace fields', async () => {
+  const write = logWriter(tenant, 'dt0s16.fixture', {
+    send: async (url, options) => {
+      assert.equal(options.headers.Authorization, 'Bearer dt0s16.fixture');
+      const [row] = JSON.parse(options.body);
+      assert.equal(row['atlas.event_type'], 'github.repository.snapshot');
+      assert.ok(!Object.hasOwn(row, 'event.type'));
+      return new Response(null, { status: 204 });
+    },
+  });
+  assert.equal(await write([inventoryLog(repo, end)]), 1);
+});
+
+test('checkpoint storage fixes the host, project, prefix and generation for conditional writes', async () => {
+  const key = 'c'.repeat(64);
+  const seen = [];
+  const store = checkpointStore('example-project', {
+    token: async () => 'fixture',
+    send: async (url, options) => {
+      const target = new URL(url);
+      assert.equal(target.origin, 'https://storage.googleapis.com');
+      assert.equal(options.redirect, 'error');
+      assert.equal(options.headers.Authorization, 'Bearer fixture');
+      assert.ok(target.pathname.includes('/b/example-project.firebasestorage.app/o'));
+      seen.push(options.method);
+      if (options.method === 'GET') {
+        assert.ok(decodeURIComponent(target.pathname).endsWith('/atlas-sync/v1/' + key + '.json'));
+        if (seen.length === 1) return new Response(null, { status: 404 });
+        return new Response('{}', { headers: { 'content-length': '2', 'x-goog-generation': '98765432101234567' } });
+      }
+      assert.equal(target.searchParams.get('name'), 'atlas-sync/v1/' + key + '.json');
+      if (target.searchParams.get('ifGenerationMatch') === '0')
+        return Response.json({ generation: '98765432101234567' });
+      assert.equal(target.searchParams.get('ifGenerationMatch'), '98765432101234567');
+      return new Response(null, { status: 412 });
+    },
+  });
+  assert.throws(() => checkpointStore('foreign/bucket'), /storage_project/);
+  await assert.rejects(store.read('../other'), /storage_key/);
+  assert.deepEqual(await store.read(key), { generation: '0', value: null });
+  const generation = await store.replace(key, '0', {});
+  assert.equal(generation, '98765432101234567');
+  assert.deepEqual(await store.read(key), { generation, value: {} });
+  await assert.rejects(store.replace(key, generation, {}), /lease_lost/);
+  assert.deepEqual(seen, ['GET', 'POST', 'GET', 'POST']);
+});
+
+test('checkpoint denial and missing generations fail closed before writing', async () => {
+  const key = 'd'.repeat(64);
+  for (const [response, message] of [
+    [new Response('private error', { status: 403 }), 'storage_http'],
+    [new Response('{}', { headers: { 'content-length': '2' } }), 'storage_generation'],
+  ]) {
+    const store = checkpointStore('example-project', { token: async () => 'fixture', send: async () => response });
+    await assert.rejects(store.read(key), { message });
+  }
+});
+
+test('two simultaneous claims on an empty object cannot both acquire it', async () => {
+  const claim = checkpoints(fakeDb(), tenant);
+  const result = await Promise.allSettled([claim(repo, end), claim(repo, end)]);
+  assert.equal(result.filter((entry) => entry.status === 'fulfilled').length, 1);
+  assert.equal(result.find((entry) => entry.status === 'rejected').reason.code, 'lease_lost');
 });

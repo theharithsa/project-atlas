@@ -20,7 +20,7 @@ function record(repo, type, key, at, fields = {}) {
     'service.name': 'project-atlas',
     'log.source': 'github.delivery',
     'atlas.schema': 1,
-    'event.type': 'github.' + type,
+    'atlas.event_type': 'github.' + type,
     'event.id': digest([repo.id, type, key].join(':')),
     'github.repository': repo.repo,
     'github.repository.id': repo.id,

@@ -15,7 +15,7 @@
     },
     "stack": {
       "status": "approved",
-      "value": "Browser ES modules with a locked Astryx control bundle and Node.js 22 Firebase functions. The optional worker uses Firestore checkpoints.",
+      "value": "Browser ES modules with a locked Astryx control bundle and Node.js 22 Firebase functions. The optional worker uses private Cloud Storage checkpoints.",
       "approval": "The existing stack supports the requested scheduled Firebase integration."
     },
     "hosting": {

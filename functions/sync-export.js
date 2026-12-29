@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { check, id, inventory, SyncError, wait } from './sync-github.js';
 import { digest, inventoryLog, streams, unavailableLog } from './sync-records.js';
 
@@ -38,6 +37,8 @@ export function logWriter(tenant, token, { send = fetch, sleep = wait, deadline 
     typeof tenant === 'string' && /^[a-z0-9]{8}$/.test(tenant) && typeof token === 'string' && /^\S+$/.test(token),
     'ingest_config',
   );
+  // Platform and classic tokens use different authorization schemes.
+  const scheme = token.startsWith('dt0s16.') ? 'Bearer ' : 'Api-Token ';
   const url = 'https://' + tenant + '.live.dynatrace.com/api/v2/logs/ingest';
   let stopped = false;
   async function post(body) {
@@ -49,7 +50,7 @@ export function logWriter(tenant, token, { send = fetch, sleep = wait, deadline 
           method: 'POST',
           redirect: 'error',
           signal: AbortSignal.timeout(12000),
-          headers: { Authorization: 'Api-Token ' + token, 'Content-Type': 'application/json' },
+          headers: { Authorization: scheme + token, 'Content-Type': 'application/json' },
           body,
         });
         if (res.status === 204) return;
@@ -83,27 +84,20 @@ export function logWriter(tenant, token, { send = fetch, sleep = wait, deadline 
   };
 }
 
-// Transaction callbacks can be replayed, so external calls happen outside
-// transactions. Persist the first lower bound even when the first send fails.
-export function checkpoints(db, tenant, clock = Date.now) {
+// Store the lower bound before the first external call. Only the owner of
+// the current lease generation can commit or release it, even after expiry.
+export function checkpoints(store, tenant, clock = Date.now) {
   return async (repo, end) => {
-    const ref = db.collection('atlasSyncState').doc(digest('v1:' + tenant + ':' + repo.id));
-    const lease = randomUUID();
-    const state = await db.runTransaction(async (tx) => {
-      const doc = (await tx.get(ref)).data() ?? { start: end - interval, streams: {} };
-      check(!doc.lease || doc.expires <= clock(), 'sync_busy');
-      check(Number.isSafeInteger(doc.start) && doc.start % 1000 === 0 && doc.streams, 'sync_state');
-      const data = { start: doc.start, streams: doc.streams };
-      tx.set(ref, { ...data, lease, expires: clock() + 600000 });
-      return data;
-    });
+    const key = digest('v1:' + tenant + ':' + repo.id);
+    const { generation, value } = await store.read(key);
+    const doc = generation === '0' ? { start: end - interval, streams: {} } : value;
+    check(doc && Number.isSafeInteger(doc.start) && doc.start % 1000 === 0 && doc.streams, 'sync_state');
+    check(doc.expires === undefined || doc.expires <= clock(), 'sync_busy');
+    const state = { start: doc.start, streams: doc.streams };
+    const lease = await store.replace(key, generation, { ...state, expires: clock() + 600000 });
     return {
       state,
-      finish: (next) =>
-        db.runTransaction(async (tx) => {
-          check((await tx.get(ref)).data()?.lease === lease, 'lease_lost');
-          tx.set(ref, { start: state.start, streams: next });
-        }),
+      finish: (next) => store.replace(key, lease, { start: state.start, streams: next }),
     };
   };
 }

@@ -17,3 +17,5 @@ description: Prepare, execute and verify authorized releases and rollback.
 Deploy `functions:project-atlas:atlasPublicFeed` individually for public changes. A codebase-wide deployment can activate the two-hour export. Follow the [operator runbook](../../docs/observability.md#operator-setup) for private IAM, dedicated secrets, checkpoint storage and scheduler activation. Verify the named scheduler and tenant separately. Pause only that job for recovery.
 
 For v0.14.0, compare the live SDLC path with the default-branch profile. Inspect a fixed build window and the same project in Insights. Keep the public release independent of the separately verified log schedule.
+
+Before deploying the worker, verify its secret bindings, the storage prefix condition, allowed checkpoint access and a denied unrelated key. Follow the [operator setup](../../docs/observability.md#operator-setup). Pause the schedule before changing cursor storage.

@@ -1,4 +1,4 @@
-import { Firestore } from '@google-cloud/firestore';
+import { checkpointStore } from './sync-storage.js';
 import { onRequest } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { detailRoute, githubClient, inspectRun, scopeFrom, SyncError } from './sync-github.js';
@@ -10,7 +10,6 @@ const github = 'ATLAS_GITHUB_PAT';
 const dynatrace = 'ATLAS_DYNATRACE_TOKEN';
 const common = { region: 'us-east1', memory: '512MiB', minInstances: 0, maxInstances: 1 };
 const account = (name) => name + '@' + (process.env.GCLOUD_PROJECT || 'local-preview') + '.iam.gserviceaccount.com';
-let database;
 
 export const atlasGitHubSync = onSchedule(
   {
@@ -34,7 +33,7 @@ export const atlasGitHubSync = onSchedule(
         scope: scopeFrom(process.env),
         client: githubClient(process.env[github]),
         write: logWriter(tenant, process.env[dynatrace]),
-        claim: checkpoints((database ??= new Firestore()), tenant),
+        claim: checkpoints(checkpointStore(process.env.GCLOUD_PROJECT), tenant),
       });
     } catch (error) {
       // The scheduler wrapper logs thrown messages. Keep provider errors private.
