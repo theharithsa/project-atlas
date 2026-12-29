@@ -121,13 +121,16 @@ export function checkpoints(store, tenant, clock = Date.now) {
   };
 }
 
-export async function runSync({ client, scope, claim, write, scheduleTime, collectors = streams, clock = Date.now }) {
+export async function runSync({
+  client, scope, claim, write, scheduleTime, collectors = streams, clock = Date.now, onInventory,
+}) {
   // Run-now requests may carry the next cron boundary. Delayed retries must
   // still honor the original schedule when it is earlier than the clock.
   const end = Math.floor(Math.min(Date.parse(scheduleTime), clock()) / interval) * interval;
   check(Number.isSafeInteger(end) && end > interval, 'sync_time');
   const repos = await inventory(client, scope);
-  const stats = { repositories: repos.length, accepted: 0, unavailable: 0, failed: 0, behind: 0, repaired: 0, errors: {} };
+  const extra = await onInventory?.(repos);
+  const stats = { ...extra, repositories: repos.length, accepted: 0, unavailable: 0, failed: 0, behind: 0, repaired: 0, errors: {} };
   function failure(err, source) {
     const code = err instanceof SyncError ? err.code : 'unexpected';
     const key = source + '.' + code + (err instanceof SyncError && err.status ? '.' + err.status : '');

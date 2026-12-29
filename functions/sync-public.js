@@ -5,7 +5,7 @@ import { check, detailRoute, scopeFrom } from './sync-github.js';
 // This per-instance guard complements the inspector's per-request cap.
 let identity;
 const attempts = [];
-async function workloadToken(audience) {
+export async function workloadToken(audience) {
   const client = await (identity ??= new GoogleAuth()).getIdTokenClient(audience);
   return client.idTokenProvider.fetchIdToken(audience);
 }

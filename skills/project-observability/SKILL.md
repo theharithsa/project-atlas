@@ -14,3 +14,5 @@ For Atlas, follow the [delivery log contract](../../docs/observability.md). Use 
 Use Bearer authentication for platform tokens and Api-Token for classic tokens. Query `atlas.event_type` because the ingest service may filter the reserved event type. Separate setup probes from actual delivery events. Treat partial ingestion as a failure and retain the previous cursor.
 
 Compare repository snapshot source times with ingestion times after a manual run. Record the worker’s `repaired` count and verify deduplicated coverage in the next complete window. [Window recovery](../../docs/observability.md#verification-and-recovery)
+
+Read `expected`, `missing` and `isolated` from the worker receipt independently of `accepted` and `failed`. Verify optional inspector results in their separate receipt. Keep repository fingerprints, sample IDs and provider response bodies out of public evidence.

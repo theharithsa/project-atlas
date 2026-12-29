@@ -1,3 +1,4 @@
+import { coverage, verifyInspector } from '../functions/sync-checks.js';
 import { checkpointStore } from '../functions/sync-storage.js';
 import { createRequire } from 'node:module';
 import test from 'node:test';
@@ -13,7 +14,7 @@ import {
   inventory,
   SyncError,
 } from '../functions/sync-github.js';
-import { buildLogs, inventoryLog, streams } from '../functions/sync-records.js';
+import { buildLogs, inventoryLog, streams, digest } from '../functions/sync-records.js';
 import { checkpoints, logWriter, runSync } from '../functions/sync-export.js';
 import { recoverPublicJobs } from '../functions/sync-public.js';
 import { createDelivery } from '../functions/delivery.js';
@@ -109,6 +110,7 @@ test('only the scheduled worker binds both secrets and only the public feed has 
   assert.notEqual(atlasGitHubDetails.__endpoint.serviceAccountEmail, serviceAccountEmail);
   assert.deepEqual(atlasGitHubDetails.__endpoint.httpsTrigger.invoker, ['private']);
   assert.equal(JSON.parse(JSON.stringify(atlasPublicFeed.__endpoint)).secretEnvironmentVariables, null);
+  assert.match(atlasPublicFeed.__endpoint.serviceAccountEmail, /^atlas-feed@/);
   const config = JSON.parse(await readFile(new URL('../firebase.json', import.meta.url)));
   assert.ok(config.hosting.rewrites.every((x) => x.function.functionId === 'atlasPublicFeed'));
 });
@@ -700,4 +702,103 @@ test('an early checkpoint reopens only unobserved time and preserves pending and
   await fixed.finish({ builds: { end, pending: [] } });
   [...db.docs.values()][0].modifiedAt = end;
   assert.equal((await claim(repo, end)).repaired, false);
+});
+
+test('a new repository cannot mask a missing baseline member or change collection scope', async () => {
+  const baseline = [42, 44].map((n) => digest(String(n)).slice(0, 16)).join(',');
+  assert.deepEqual(coverage([repo]), {});
+  assert.throws(() => coverage([repo], 'invalid'), /coverage_config/);
+  const stats = await runSync({
+    client: discover,
+    scope,
+    claim: checkpoints(fakeDb(), tenant),
+    scheduleTime: at(7200000),
+    clock: () => end,
+    collectors: {},
+    onInventory: (repos) => coverage(repos, baseline),
+    write: async (rows) => rows.length,
+  });
+  assert.equal(stats.expected, 2);
+  assert.equal(stats.missing, 1);
+  assert.equal(stats.repositories, 2);
+  assert.equal(stats.accepted, 2);
+  assert.ok(!JSON.stringify(stats).includes('demo'));
+  assert.deepEqual(coverage([{ id: 44 }, repo, org], baseline), { expected: 2, missing: 0 });
+});
+
+test('storage isolation requires an explicit 403 on a random sibling metadata request', async () => {
+  const paths = new Set();
+  for (const status of [403, 200, 404, 401, 500]) {
+    const db = checkpointStore('test-project', {
+      token: async () => 'fixture',
+      send: async (url, options) => {
+        const target = new URL(url);
+        const path = decodeURIComponent(target.pathname);
+        assert.equal(target.hostname, 'storage.googleapis.com');
+        assert.match(path, /\/o\/atlas-sync-deny\/[a-f0-9-]{36}$/);
+        assert.equal(target.search, '?fields=generation');
+        assert.equal(options.redirect, 'error');
+        assert.equal(options.method, 'GET');
+        paths.add(path);
+        return new Response('omit-me', { status });
+      },
+    });
+    if (status === 403) assert.equal(await db.verifyIsolation(), true);
+    else await assert.rejects(db.verifyIsolation(), /storage_scope|storage_http/);
+  }
+  assert.equal(paths.size, 5);
+});
+
+test('inspector verification expires and rejects invalid or changed samples before requesting identity', async () => {
+  const repos = await inventory(discover, scope);
+  const config = { ...env, ATLAS_VERIFY_PUBLIC: '42:14', ATLAS_VERIFY_RESTRICTED: '43:15' };
+  const opts = { clock: () => start, token: async () => assert.fail('unexpected identity request') };
+  assert.equal(await verifyInspector(repos, config, opts), undefined);
+  assert.equal(await verifyInspector(repos, { ...config, ATLAS_VERIFY_UNTIL: at(0) }, opts), undefined);
+  for (const change of [
+    { ATLAS_VERIFY_UNTIL: at(3600001) },
+    { ATLAS_VERIFY_UNTIL: 'invalid' },
+    { ATLAS_VERIFY_PUBLIC: '43:15' },
+    { ATLAS_VERIFY_RESTRICTED: '42:14' },
+    { ATLAS_VERIFY_PUBLIC: '42:14?query' },
+    { GCLOUD_PROJECT: 'x.invalid/path' },
+  ]) {
+    await assert.rejects(verifyInspector(repos, { ...config, ATLAS_VERIFY_UNTIL: at(60000), ...change }, opts), /probe_/);
+  }
+});
+
+test('inspector verification checks both projections and denies private and cross-owner reads', async () => {
+  const repos = await inventory(discover, scope);
+  const config = {
+    ...env, ATLAS_VERIFY_UNTIL: at(60000), ATLAS_VERIFY_PUBLIC: '42:14', ATLAS_VERIFY_RESTRICTED: '43:15',
+  };
+  const audience = 'https://us-east1-test-project.cloudfunctions.net/atlasGitHubDetails';
+  const paths = [];
+  let leak = false;
+  const opts = {
+    clock: () => start,
+    token: async (url) => {
+      assert.equal(url, audience);
+      return 'fixture';
+    },
+    send: async (url, options) => {
+      assert.ok(url.startsWith(audience + '/v1/'));
+      assert.equal(options.headers.Authorization, 'Bearer fixture');
+      assert.equal(options.redirect, 'error');
+      const path = url.slice(audience.length);
+      paths.push(path);
+      const headers = { 'cache-control': 'private, no-store' };
+      if (path.includes('atlas_invalid') || (path.includes('/public/Team') && !leak))
+        return new Response(null, { status: 404 });
+      if (path.includes('/public/')) return Response.json({ total: 1, jobs: [job] }, { headers });
+      const id = path.includes('/Team/') ? 15 : 14;
+      return Response.json({ run: { id }, jobs: [job], artifacts: [] }, { headers });
+    },
+  };
+  assert.deepEqual(await verifyInspector(repos, config, opts), {
+    publicJobs: 1, privateJobs: 1, restrictedProjectionDenied: true,
+  });
+  assert.equal(paths.length, 5);
+  leak = true;
+  await assert.rejects(verifyInspector(repos, config, opts), /probe_status/);
 });
