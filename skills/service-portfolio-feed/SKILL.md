@@ -37,4 +37,4 @@ Test the five streams, repository snapshot, incomplete pages, pending runs, boun
 
 Bind secrets by name on each private function. Firebase resolves codebase-wide secret parameters before applying function filters. Verify a public-only dry run without either secret, plus both private endpoint manifests, before changing bindings.
 
-Keep the export on the dedicated `atlas-sync` Firestore database. Verify its ID in the sync tests and keep the worker identity scoped to that database. Never use the default database as a fallback.
+Use the dedicated `atlas-sync/v1/` prefix in the existing Firebase Storage bucket. Check the generation of each read before replacing a checkpoint. A precondition failure must never overwrite another invocation’s lease.

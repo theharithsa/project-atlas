@@ -11,4 +11,4 @@ description: Maintain Dynatrace runtime and development lifecycle instrumentatio
 
 For Atlas, follow the [delivery log contract](../../docs/observability.md). Use a fixed environment and named secrets. Keep private repository metadata within the authorized destination. Check account coverage, missing streams, accepted batches and searchable records separately. Deduplicate by `event.id`. A log receipt alone establishes neither a production deployment nor searchable telemetry.
 
-Scope the GitHub log worker to the named checkpoint database. A database denial is a failed collection. Do not report it as zero delivery activity. Check the source window and tenant records independently.
+Use Bearer authentication for platform tokens and Api-Token for classic tokens. Query `atlas.event_type` because the ingest service may filter the reserved event type. Separate setup probes from actual delivery events. Treat partial ingestion as a failure and retain the previous cursor.

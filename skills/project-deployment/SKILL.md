@@ -18,4 +18,4 @@ Deploy `functions:project-atlas:atlasPublicFeed` individually for public changes
 
 For v0.14.0, compare the live SDLC path with the default-branch profile. Inspect a fixed build window and the same project in Insights. Keep the public release independent of the separately verified log schedule.
 
-Before deploying the worker, verify the database condition, a successful checkpoint transaction and a denied default-database read. Follow the [operator setup](../../docs/observability.md#operator-setup). Keep the job paused during any checkpoint migration.
+Before deploying the worker, verify its secret bindings, the storage prefix condition, allowed checkpoint access and a denied unrelated key. Follow the [operator setup](../../docs/observability.md#operator-setup). Pause the schedule before changing cursor storage.
