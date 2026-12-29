@@ -185,3 +185,20 @@ html { scroll-padding-top: 72px; }
 .atlas-guide a:hover { text-decoration-thickness: 2px; }
 .atlas-guide section { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--border); }
 .atlas-guide section:target h2 { color: var(--violet); }
+
+/* Keep all five destinations reachable without horizontal scrolling. */
+@media (min-width: 761px) and (max-width: 1080px) {
+  .masthead { gap: 12px; }
+  .primary-nav { gap: 3px; }
+  .primary-nav a { padding-inline: 5px; gap: 4px; }
+  .masthead-utilities { gap: 6px; }
+}
+@media (min-width: 761px) and (max-width: 950px) {
+  .primary-nav .atlas-icon, .sources-utility .atlas-icon { display: none; }
+  .masthead .brand { font-size: 18px; }
+  .primary-nav a { font-size: 13px; }
+}
+@media (max-width: 510px) {
+  .primary-nav { gap: 2px; }
+  .primary-nav a { flex-direction: column; justify-content: center; min-height: 54px; gap: 3px; font-size: clamp(11px,3.2vw,13px); padding: 4px 1px; }
+}

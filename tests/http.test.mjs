@@ -74,14 +74,14 @@ test('a fresh local preview serves the frontend and keeps local files outside it
   const sprite = await fetch(origin + '/generated/icons.svg');
   assert.match(sprite.headers.get('content-type'), /image\/svg\+xml/);
   const symbols = new Set([...(await sprite.text()).matchAll(/<symbol id="([^"]+)"/g)].map(match => match[1]));
-  for (const glyph of ['system','light','dark','user','org','search','down','calendar','filter','grid','arrow','link','copy'])
+  for (const glyph of ['system','light','dark','user','org','search','down','calendar','filter','grid','insights','pull','arrow','link','copy'])
     assert.ok(symbols.has(glyph), 'Missing control symbol ' + glyph);
   const notices = await (await fetch(origin + '/generated/licenses.txt')).text();
   const astryx = await readFile(new URL('../licenses/astryx.txt', import.meta.url), 'utf8');
   assert.match(astryx, /MIT License[\s\S]+Meta Platforms, Inc\./);
   assert.ok(notices.includes('Astryx core and Neutral theme\n\n' + astryx));
   assert.match(notices, /Phosphor Icons/);
-  for (const path of ['/app.js','/appearance.js','/terrain.js','/portfolio.js','/sharing.js','/activity.js','/activity-range.js','/work.js','/workspace.js','/workspace.css','/console.css','/atlas-motion.js','/generated/astryx.css','/generated/controls.js','/generated/space-grotesk.woff2','/generated/jetbrains-mono.woff2','/generated/licenses.txt','/assets/atlas-mark.svg']) {
+  for (const path of ['/app.js','/appearance.js','/terrain.js','/portfolio.js','/sharing.js','/activity.js','/activity-range.js','/work.js','/workspace.js','/insights.js','/insight-model.js','/insights.css','/workspace.css','/console.css','/atlas-motion.js','/generated/astryx.css','/generated/controls.js','/generated/space-grotesk.woff2','/generated/jetbrains-mono.woff2','/generated/licenses.txt','/assets/atlas-mark.svg']) {
     assert.equal((await fetch(origin + path, {method:'HEAD'})).status,200);
   }
   for (const path of ['/snapshot.json','/local-archive/owner-snapshot.json','/firebase.json','/api/v1/portfolio?repo=other','/api/v1/owners/orgs/not%2Fa%2Flogin','/api/v1/owners/users/octo?extra=1','/api/v1/developers/bad%2Flogin/activity','/api/v1/developers/octo/activity?extra=1']) {

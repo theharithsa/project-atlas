@@ -1,6 +1,6 @@
 # Dashboard guide
 
-Use the top navigation to open **Overview**, **Work**, **Releases** or **Activity**. The selectors below it set the portfolio and product across those destinations. Choose a different product while viewing a backlog or release plan to see the same view for that product. **Sources** opens owner settings and feed coverage. [Open the live dashboard](https://pipeline.theharithsanotes.com/)
+Use the top navigation to open **Overview**, **Work**, **Releases**, **Insights** or **Activity**. The selectors below it set the portfolio and product across those destinations. Choose a different product while viewing a backlog or release plan to see the same view for that product. **Sources** opens owner settings and feed coverage. [Open the live dashboard](https://pipeline.theharithsanotes.com/)
 
 ## Choose an appearance
 
@@ -47,6 +47,26 @@ Current sprints and upcoming releases appear directly below the workload terrain
 | Undated releases | Open version milestones with outstanding work and no due date, counted once per repository milestone. Opens the matching roadmap filter. |
 
 The header counts currently discovered open public boards and unique linked repositories. Atlas checks tracked GitHub owner directories every ten minutes. New empty boards contribute to the board count. A repository counts after the feed can verify a linked public issue or pull request.
+
+## Compare repositories
+
+Open **Insights** with **All products** or choose a single product. The repository web and ranking show work on those public boards by everyone who contributed. They exclude archived items. A parent issue counts as one issue. An item listed on several boards counts once. Work outside the selected boards is absent.
+
+Use **Measure** and **Timeframe** for the trend, repository web, ranking, breakdowns and GitHub items. Insights inherits the Overview window or starts with 30 days. Choose a rolling preset from 7 to 365 days, **All time** for all dated activity on these boards, or **Custom** for fixed dates.
+
+For a custom timeframe, choose **Start date** and **End date** and select **Apply dates**. Both days count in India time. Choose the same date twice for a single day. The end date can be as recent as the latest board check. For example, 14–20 December compares with 7–13 December. **Edit dates** reopens the selection. Cancel or Escape keeps the current view. A shared custom range stays fixed as the dashboard refreshes.
+
+| Measure | Which items count? | What do the rings show? |
+| --- | --- | --- |
+| Closed & merged | Issues closed in the window, including closures without a planned fix, and merged PRs with a closure date in the window. PRs closed without merging are excluded. | Elapsed time from opening to closure or merge. |
+| Opened | All issues and PRs created during the window, even if they later closed. | Current state, including unmerged closures. |
+| Still open | Items created during the window that remain open at the latest check. | Age in India calendar days. |
+
+Hover or tap the trend, or focus it and use the arrow keys, Home and End. Blue circles represent issues. Orange diamonds represent PRs. The signed numbers compare totals with the preceding period of equal length. The current day is partial. Comparisons are hidden for All time and incomplete coverage. Buckets use India time, including the first and last dates. Each item contributes at most one event per measure. Reopen history is unavailable. Missing dates are reported and excluded.
+
+Each spoke represents a repository. The web uses a square root scale so smaller repositories remain visible. The outside ring shows the largest individual count in the group. The ranking uses linear bars and sorts by the sum of both counts. On a phone, match the spoke number to the ranking. Groups show up to 20 repositories at a time. With fewer than three, **Work mix** shows the split directly.
+
+Select a spoke, ranking row or repository in the menu, then use **Trend** or **Breakdown** to inspect it. The web and ranking stay visible for comparison. Clear the selection to see totals across all groups. Filter GitHub items by state, then follow a title to the original item. In **My portfolio**, **Share view** carries the repository, measure, timeframe and item filters.
 
 ## Explore coding streaks
 

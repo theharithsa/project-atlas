@@ -19,3 +19,5 @@ The v0.12.0 lock refresh uses websocket-driver 0.8.3 and @firebase/database-comp
 [Firebase Functions 7.4.1](https://github.com/theharithsa/project-atlas/pull/45) passed a strict Node 22 install. The generated v2 endpoint still declares public invocation, us-east1, 512 MiB, a 100-second timeout and zero to two instances. Recheck the actual deployed revision on the next authorized release.
 
 For [v0.12.1](https://github.com/theharithsa/project-atlas/issues/51), the strict locked Node 22 install and both production dependency audits passed. Keep the existing runtime and database compatibility override. Confirm the active revision, the response to an unexpected query and the rejection of a write during rollout.
+
+[Repository insights](https://github.com/theharithsa/project-atlas/issues/53) adds public item creation and PR closure instants. On the next collector change, compare issue and PR dates with GitHub, especially a PR merged before it was added to a project. Exercise an open PR with stale closure data, missing dates and both fallback columns. Check updated shared and personal feeds before verifying the new web version.

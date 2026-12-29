@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0 · 29 December 2026
+
+- Compare issue and PR trends with the previous period in **Insights**. One timeframe controls the repository web, ranking, breakdowns and source items. Use **Custom** for a single day or a fixed date range. Share the selected view in My portfolio. [Repository insights](https://github.com/theharithsa/project-atlas/issues/53)
+- Compare issues and PRs on a repository spider chart and ranked bars. Inspect one repository for turnaround, open work and links to the original items.
+- Include public issue and PR creation dates and PR closure dates in the existing feed. The delivery measure excludes PRs closed without merging. Missing dates are reported separately. [API contract](docs/api.md)
+
 ## 0.12.1 · 19 December 2026
 
 - Update Astryx Core and Neutral together to 0.7.26 and both variable font packages to 5.3.1. Preserve the Astryx license and verify the complete font notices and WOFF2 file lengths. [Dashboard dependencies](https://github.com/theharithsa/project-atlas/pull/46)

@@ -125,6 +125,16 @@ function itemIdentity(row) {
   if (row.content?.url !== url) return null;
   return {values, slug, title, url};
 }
+// Project row createdAt/updatedAt describe membership, not GitHub item events.
+function itemInstant(...values) {
+  for (const value of values) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) continue;
+    const ms = Date.parse(value);
+    if (Number.isFinite(ms)) return new Date(ms).toISOString();
+  }
+  return null;
+}
+
 function mapItem(row, {values, slug, title, url}, permitted, fields) {
   const option = (name) => {
     const col = fields.byName.get(name);
@@ -139,9 +149,7 @@ function mapItem(row, {values, slug, title, url}, permitted, fields) {
   const parentRepo = parent && parent.owner + '/' + parent.repository;
   const sprintId = values.get(fields.sprint?.id)?.id;
   const state = String(title.state || row.state).toUpperCase();
-  const closed = row.issueClosedAt || values.get('Closed')?.value;
-  const closedTime = row.contentType === 'Issue' && state === 'CLOSED' &&
-    typeof closed === 'string' ? Date.parse(closed) : NaN;
+  const finished = state === 'CLOSED' || (row.contentType === 'PullRequest' && state === 'MERGED');
   return {
     kind: row.contentType,
     title: title.title.raw,
@@ -149,7 +157,8 @@ function mapItem(row, {values, slug, title, url}, permitted, fields) {
     url,
     repo: slug,
     state,
-    closedAt: Number.isFinite(closedTime) ? new Date(closedTime).toISOString() : null,
+    createdAt: itemInstant(row.issueCreatedAt, values.get('Created')?.value),
+    closedAt: finished ? itemInstant(row.issueClosedAt, values.get('Closed')?.value) : null,
     reason: title.stateReason?.toUpperCase() || null,
     status: option('status'),
     priority: option('priority'),

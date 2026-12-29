@@ -190,7 +190,7 @@ test('failed refreshes retry and do not redate expired data', async () => {
   assert.equal((await feed()).version, 3);
 });
 
-test('only a closed issue carries a real GitHub closure timestamp', () => {
+test('an open issue ignores closure dates and a closed issue uses the GitHub timestamp', () => {
   const row = example();
   const title = row.memexProjectColumnValues[1].value;
   row.issueClosedAt = '2026-11-18T05:20:54Z';
@@ -205,4 +205,31 @@ test('only a closed issue carries a real GitHub closure timestamp', () => {
   assert.equal(result().closedAt, '2026-11-01T09:00:00.000Z');
   row.memexProjectColumnValues.at(-1).value.value = 'unknown';
   assert.equal(result().closedAt, null);
+});
+
+test('public issue and PR dates use content events, never board membership or edits', () => {
+  const row = example();
+  const title = row.memexProjectColumnValues[1].value;
+  const result = () => boardContents([row],fields).items[0];
+  row.createdAt = row.updatedAt = '2026-12-01T23:00:00Z';
+  assert.equal(result().createdAt,null);
+  row.issueCreatedAt = '2026-11-01T01:00:00Z';
+  assert.equal(result().createdAt, '2026-11-01T01:00:00.000Z');
+  row.contentType = 'PullRequest';
+  row.content.url = 'https://github.com/owner/product/pull/3';
+  row.issueClosedAt = '2026-11-02T04:00:00+05:30';
+  assert.equal(result().closedAt,null);
+  for (const state of ['merged','closed']) {
+    title.state = state;
+    assert.equal(result().closedAt,'2026-11-01T22:30:00.000Z');
+    assert.equal(result().createdAt,'2026-11-01T01:00:00.000Z');
+  }
+  row.issueCreatedAt = '2026-11-01';
+  row.issueClosedAt = 'not a timestamp';
+  assert.equal(result().createdAt,null);
+  assert.equal(result().closedAt,null);
+  row.memexProjectColumnValues.push({memexProjectColumnId:'Created',value:{value:'2026-11-02T03:00:00Z'}},
+    {memexProjectColumnId:'Closed',value:{value:'2026-11-02T05:00:00Z'}});
+  assert.equal(result().createdAt,'2026-11-02T03:00:00.000Z');
+  assert.equal(result().closedAt,'2026-11-02T05:00:00.000Z');
 });

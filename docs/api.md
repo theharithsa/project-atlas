@@ -8,7 +8,8 @@
 | `capturedAt`, `asOf`, `timezone` | Board check instant in UTC, corresponding calendar date and IANA time zone. |
 | `projects[]` | Board key, title, owner, GitHub URL, optional health update, repositories represented by verified public items, iteration windows and published items. Iteration IDs are scoped to their board. |
 | `projects[].items[]` | Public issue or pull request URL, title, number, repository, state, status, priority, size, sprint ID, milestone, rollup and permitted parent reference. Missing optional values are null. |
-| `projects[].items[].closedAt`, `reason` | UTC ISO 8601 closure instant for a closed issue when GitHub provides it, otherwise null. The native closure reason is uppercase when available. |
+| `projects[].items[].createdAt` | Optional UTC ISO 8601 creation instant of a public issue or PR, null if unavailable. Board membership and edit dates are never substituted. |
+| `projects[].items[].closedAt`, `reason` | UTC ISO 8601 closure instant for a closed issue, closed PR or merged PR, null if unavailable or open. The native closure reason is uppercase when available. A merged PR is identified by its state. The timestamp is the source closure event. |
 | `sourceSettings` | Shared endpoint only. Active `users` and `organizations` arrays and their `refreshSeconds` (300). A configured empty portfolio returns both arrays empty and no projects. |
 | `repositories` | Map keyed by owner/repository. Each entry has its own check time, open milestones with dates and counts, and latest published release when available. |
 | `repositories[slug].activity` | Optional 28-day aggregate for the verified public repository’s default branch. The activity contract below also applies to a developer lookup. |

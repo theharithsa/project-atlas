@@ -31,6 +31,8 @@ Run the Hosting tests after a Fontsource upgrade. Both staged WOFF2 headers and 
 
 The preview serves the workspace navigation module, stylesheet and brand mark from the static MIME allowlist in `scripts/serve.mjs`. When an asset moves, update its allowlist entry and exercise the new URL in `tests/http.test.mjs`. Check the favicon, loader and navigation in a fresh and a returning browser. [Brand asset change](https://github.com/theharithsa/project-atlas/pull/22)
 
+When changing repository charts, verify that `insights.js`, `insight-model.js` and `insights.css` are present in the [preview and Hosting inventory](../../scripts/site-files.mjs). Run the HTTP suite and confirm the generated Phosphor sprite includes the Insights and pull request symbols. Keep snapshots and duplicate local assets outside the inventory.
+
 ## Skill updates in CI
 
 Run `python3 scripts/check_skill_updates.py --base origin/main` to compare committed work on a branch. The Linux and Windows foundation jobs run the same check using the PR event’s revisions. Every update needs an edit to a registered `SKILL.md` under `skills/`. For service-owned code and continuation files, the check names each missing service skill. A documentation-only PR can update its registered workflow skill. [Skill ownership](../README.md)

@@ -29,9 +29,13 @@ Light uses white page, card and field surfaces. Keep the selected value in the n
 
 Check JetBrains Mono on the sprint search, the selected dropdown value and the share dialog. Verify the variable font loads from the same origin and leaves room for the leading icon and caret at phone width.
 
+## Repository insights
+
+Use [the insight model](../../site/insight-model.js) for board deduplication by repository, item type and number. Preserve parent issues, omit archived items and distinguish merged PRs from closed unmerged PRs. Filter once by event and the inclusive India-time window before building the trend, web, ranking, breakdown and item list. Use closure dates for closed issues and merged PRs, creation dates for Opened and Still open. Compare the immediately preceding equal-length window only with complete date coverage. Validate fixed dates in `customPeriod` against the snapshot date. Keep drafts separate from the active filters until Apply, preserve `window=custom`, `from` and `to` on Insights links, and remove the dates when selecting a preset. Use [the chart renderer](../../site/insights.js) with the existing escaped UI helpers. Verify keyboard and numbered mobile spokes, large portfolios, the one and two repository fallback and personal link recovery. [Counting rules](../../docs/handbook.md#compare-repositories)
+
 ## Navigation and first load
 
-Overview, Work, Releases and Activity are the four main destinations. Sources opens owner settings and feed coverage. In Work, an All products sprint link carries the board key as well as the board-local sprint ID. Preserve that distinction when changing `site/workspace.js` or the sprint inspector. Check two boards with the same native sprint ID, browser Back and a personal share link. On a phone, Back to sprints returns to the list. Under Releases, Planned uses milestones and Published uses the latest public release per linked repository. [Dashboard guide](../../docs/handbook.md)
+Overview, Work, Releases, Insights and Activity are the five main destinations. Sources opens owner settings and feed coverage. In Work, an All products sprint link carries the board key as well as the board-local sprint ID. Preserve that distinction when changing `site/workspace.js` or the sprint inspector. Check two boards with the same native sprint ID, browser Back and a personal share link. On a phone, Back to sprints returns to the list. Under Releases, Planned uses milestones and Published uses the latest public release per linked repository. [Dashboard guide](../../docs/handbook.md)
 
 On the first feed request, `site/index.html` supplies the pending survey sheet. In `site/app.js`, `pendingPage()` reuses it while the request is in flight. Delay the response to check that appearance controls work before data arrives, then check the handoff to the real terrain and the retry action on a failed request. [Loading change](https://github.com/theharithsa/project-atlas/pull/28)
 
