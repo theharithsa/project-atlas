@@ -189,7 +189,7 @@
         "npm test"
       ],
       "continuation": "skills/service-portfolio-feed/continuation.md",
-      "lastReviewedRevision": "c12b2bad1c4929ac76b1c583447af47b8a9ff74d"
+      "lastReviewedRevision": "0f0bcaf1a588d564366f9610cf9bce5766a0bb20"
     },
     {
       "id": "dashboard-web",
@@ -232,7 +232,7 @@
         "npm test"
       ],
       "continuation": "skills/service-dashboard-web/continuation.md",
-      "lastReviewedRevision": "189b6b99516aaaa7d09845312b396f7acc1f6c71"
+      "lastReviewedRevision": "0f0bcaf1a588d564366f9610cf9bce5766a0bb20"
     }
   ]
 }
