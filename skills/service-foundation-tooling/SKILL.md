@@ -44,3 +44,7 @@ For template upgrades, compare the recorded source revision to the upstream tag 
 The [Dependabot groups](../../.github/dependabot.yml) keep routine React renderer and Astryx theme updates paired. If a package publishes separately, check the companion version before accepting the proposed lockfile. Keep documentation and skill checks active for dependency PRs.
 
 For a dependency release, compare the [reviewed bundle](../../scripts/site-files.mjs) from the candidate and the final merge. Include both WOFF2 files and the complete font and Astryx notices. Verify grouped upgrades with the [dependency checks](../../docs/testing.md#dependency-verification) and distinguish configuration validation from the next scheduled Dependabot run.
+
+## Delivery evidence
+
+Serve the [delivery contract](../../docs/api.md#public-delivery-evidence) through the production parser and membership check in preview. Keep all delivery browser modules, styles and Phosphor symbols in the staged inventory. The repository profile and API schema stay outside Hosting. [Verification](../../docs/testing.md#delivery-and-builds)

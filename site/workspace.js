@@ -2,7 +2,7 @@ import {e, icon, url, tabs} from './ui.js';
 
 const sections = [
   ['overview', 'Overview', 'grid'], ['sprints', 'Work', 'sprint'],
-  ['roadmap', 'Releases', 'road'], ['insights', 'Insights', 'insights'], ['activity', 'Activity', 'code'],
+  ['sdlc','SDLC','flow'], ['builds','Builds','hammer'], ['roadmap', 'Releases', 'road'], ['insights', 'Insights', 'insights'], ['activity', 'Activity', 'code'],
 ];
 const workPages = [['sprints', 'Sprints'], ['backlog', 'Backlog'], ['history', 'Closed issues']];
 
@@ -11,7 +11,12 @@ export function primaryNavigation(route) {
   const product = route?.product || 'all';
   return `<nav class="primary-nav" aria-label="Workspace">${sections.map(([key, label, glyph]) => {
     const current = key === active;
-    const href = key === route?.page ? url(key, product, Object.fromEntries(route.q)) : url(key, product);
+    const filters = {};
+    if (['insights','builds'].includes(key) && ['insights','builds'].includes(route?.page)) {
+      for (const name of ['window','from','to']) filters[name]=route.q.get(name);
+    }
+    if (['sdlc','builds'].includes(key) && ['sdlc','builds'].includes(route?.page)) filters.repo=route.q.get('repo');
+    const href = key === route?.page ? url(key, product, Object.fromEntries(route.q)) : url(key, product,filters);
     return `<a href="${e(href)}"${current ? ' aria-current="location"' : ''}>${icon(glyph,17)}<span>${label}</span></a>`;
   }).join('')}</nav>`;
 }
@@ -19,6 +24,13 @@ export function primaryNavigation(route) {
 export function sectionNavigation(route) {
   if (workPages.some(([key]) => key === route.page)) {
     return tabs('Work views', workPages.map(([key, label]) => [key, label, url(key, route.product)]), route.page);
+  }
+  if (route.page === 'insights') {
+    const range = {window:route.q.get('window'),from:route.q.get('from'),to:route.q.get('to')};
+    return tabs('Insight views',[
+      ['work','Repository work',url('insights',route.product,range)],
+      ['builds','Builds by project',url('insights',route.product,{view:'builds',...range})],
+    ],route.q.get('view')==='builds'?'builds':'work');
   }
   if (route.page === 'roadmap') {
     return tabs('Release views', [
@@ -31,7 +43,7 @@ export function sectionNavigation(route) {
 
 export function changeProduct(route, product) {
   const filters = new URLSearchParams(route.q);
-  for (const key of ['product', 'board', 'sprint', 'show', 'find', 'page', 'repo', 'group', 'items', 'batch']) filters.delete(key);
+  for (const key of ['product', 'board', 'sprint', 'show', 'find', 'page', 'repo', 'group', 'items', 'batch','stage','workflow','branch']) filters.delete(key);
   return url(route.page, product, Object.fromEntries(filters));
 }
 

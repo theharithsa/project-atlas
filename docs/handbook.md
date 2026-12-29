@@ -1,6 +1,6 @@
 # Dashboard guide
 
-Use the top navigation to open **Overview**, **Work**, **Releases**, **Insights** or **Activity**. The selectors below it set the portfolio and product across those destinations. Choose a different product while viewing a backlog or release plan to see the same view for that product. **Sources** opens owner settings and feed coverage. [Open the live dashboard](https://pipeline.theharithsanotes.com/)
+Use the top navigation to open **Overview**, **Work**, **SDLC**, **Builds**, **Releases**, **Insights** or **Activity**. The selectors below it set the portfolio and product across those destinations. Choose a different product while viewing a backlog or release plan to see the same view for that product. **Sources** opens owner settings and feed coverage. [Open the live dashboard](https://pipeline.theharithsanotes.com/)
 
 ## Choose an appearance
 
@@ -67,6 +67,23 @@ Hover or tap the trend, or focus it and use the arrow keys, Home and End. Blue c
 Each spoke represents a repository. The web uses a square root scale so smaller repositories remain visible. The outside ring shows the largest individual count in the group. The ranking uses linear bars and sorts by the sum of both counts. On a phone, match the spoke number to the ranking. Groups show up to 20 repositories at a time. With fewer than three, **Work mix** shows the split directly.
 
 Select a spoke, ranking row or repository in the menu, then use **Trend** or **Breakdown** to inspect it. The web and ranking stay visible for comparison. Clear the selection to see totals across all groups. Filter GitHub items by state, then follow a title to the original item. In **My portfolio**, **Share view** carries the repository, measure, timeframe and item filters.
+
+## Follow a repository to production
+
+Select a product and open **SDLC**. Choose a repository if the board covers several. The numbered flow connects the stages in order. Select an icon or press Enter to inspect that stage. On narrow screens the stages stack above the inspector.
+
+**Idea** and **Plan** separate unscheduled and planned issues. **Develop** uses in-progress board statuses. **Review** includes open pull requests and work marked for review. An item on multiple selected boards counts once. The build stage opens recent checks and a link to **Builds**. Select **Production** to inspect the latest reported environment status. A successful deployment alone cannot establish live health.
+
+Atlas uses the repository’s [optional path file](../.github/atlas-sdlc.json) on its default branch when available. Otherwise it displays the App Launchpad reference path. A pre-production branch, workflow, environment or board status adds a verification stage. Mobile repository or workflow names suggest a distribution gate. These are process cues. The flow combines current evidence from independent sources and cannot trace every issue to a specific deployment. Use the source links to check individual work. Unverified production means GitHub did not supply a matching public status. Check the release record or ask the delivery owner for manual and store rollouts.
+
+## Investigate builds
+
+1. Select **Insights → Builds by project**. The same timeframe applies across projects. Each row includes all linked repositories. If two projects share a repository, their counts overlap. The portfolio total counts each run once.
+2. Select a row to open **Builds**. Choose **Timeframe → Custom** for inclusive dates in India time. The run creation date controls inclusion. Select **Workflow** to compare individual workflows, **CI & builds** for automated build and test names, or **All workflows** to include administrative jobs and deployments. The default grouping uses workflow names and file names, so a custom workflow may require an explicit selection.
+3. Filter by branch and outcome. Switch **Run volume** to **Runtime** to compare time spent across dates. Focus or hover over a bar for the breakdown. Select a run and then a job for the latest attempt, timing, revision, steps and a GitHub link. GitHub may require sign-in for raw logs.
+4. A partial result counts only loaded runs. Choose **Load older runs** to extend coverage, **Retry missing** after a source error or shorten the dates if the GitHub history limit is reached. A dash means data is missing. GitHub Actions covers public runs only. Local builds and external CI are outside this dashboard.
+
+The pass rate divides successful runs by successful plus failed runs. Failed includes timeouts and startup failures. Active, cancelled, skipped and other outcomes stay outside that denominator. The runtime tiles sum GitHub’s reported durations for timed completed runs, including concurrent runs. **Failed runtime** is the portion spent on failed runs. Overlapping failures can exceed elapsed wall time. This metric cannot measure service downtime or billing. The mean, median, nearest-rank 95th percentile and maximum use the same timed sample. The same run ID counts once after a retry. A later retry can change the displayed result.
 
 ## Explore coding streaks
 

@@ -15,6 +15,7 @@ const packageFile = name => new URL(import.meta.resolve(name));
 
 // Ship only the symbols Atlas uses. All instances inherit the surrounding text color.
 const glyphs = {
+  flow: 'flow-arrow', hammer: 'hammer', merge: 'git-merge', idea: 'lightbulb', devices: 'devices', rocket: 'rocket-launch', flask: 'flask',
   insights: 'chart-polar', pull: 'git-pull-request',
   grid: 'squares-four', sprint: 'kanban', inbox: 'tray', road: 'git-branch', clock: 'clock-counter-clockwise',
   code: 'terminal-window', database: 'database', layers: 'stack', box: 'package', flag: 'flag-pennant',

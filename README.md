@@ -2,7 +2,7 @@
 
 Project Atlas gives product owners and maintainers one place to see what each team has scheduled, which issues still need a plan, what has closed, and which releases have a target date. It reads public GitHub Projects and links each result back to its source. Anyone can use the shared dashboard or build a personal portfolio of public GitHub accounts in their browser, without signing in.
 
-**[Open Project Atlas](https://pipeline.theharithsanotes.com/)** · [Help, privacy and reporting](https://pipeline.theharithsanotes.com/help.html) · [Current sprints](https://pipeline.theharithsanotes.com/#sprints) · [Backlog](https://pipeline.theharithsanotes.com/#backlog) · [Issue history](https://pipeline.theharithsanotes.com/#history) · [Release roadmap](https://pipeline.theharithsanotes.com/#roadmap) · [Repository insights](https://pipeline.theharithsanotes.com/#insights) · [Activity](https://pipeline.theharithsanotes.com/#activity)
+**[Open Project Atlas](https://pipeline.theharithsanotes.com/)** · [Help, privacy and reporting](https://pipeline.theharithsanotes.com/help.html) · [Current sprints](https://pipeline.theharithsanotes.com/#sprints) · [Backlog](https://pipeline.theharithsanotes.com/#backlog) · [Issue history](https://pipeline.theharithsanotes.com/#history) · [SDLC](https://pipeline.theharithsanotes.com/#sdlc) · [Builds](https://pipeline.theharithsanotes.com/#builds) · [Release roadmap](https://pipeline.theharithsanotes.com/#roadmap) · [Repository insights](https://pipeline.theharithsanotes.com/#insights) · [Activity](https://pipeline.theharithsanotes.com/#activity)
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/images/overview-light.jpg">
@@ -22,6 +22,9 @@ Project Atlas gives product owners and maintainers one place to see what each te
 | Which issues closed recently? | **Work → Closed issues** lists closed issues newest first. Select a product or search by issue number, title or repository. |
 | How do I build my own dashboard? | Choose **My portfolio** at the top, enter GitHub users and organizations, then select **Save and view my portfolio**. Switch back to **Shared portfolio** at any time. |
 | How do I share the sprint I’m looking at? | In **My portfolio**, open a product and sprint, apply your filters, then choose **Share view → Copy link**. Anyone who opens it sees that live selection. Both dashboards keep their saved settings. |
+| How does a repository ship? | Choose **SDLC**, select the repository and follow the numbered stages. Inspect the work, checks and deployment evidence behind a stage. [Reading the path](docs/handbook.md#follow-a-repository-to-production) |
+| Which builds failed or took the most time? | Open **Builds**. Select a timeframe, repository, workflow, branch and outcome. Switch **Run volume** to **Runtime**. Expand a run to inspect its jobs and steps. [Build metrics](docs/handbook.md#investigate-builds) |
+| How many builds ran for each project? | Open **Insights → Builds by project**. Select a row to investigate individual runs for the same dates. |
 | Where are issues and PRs concentrated? | Open **Insights**. Choose **Measure** and **Timeframe** to compare the issue and PR trend, repository web and ranking. Pick **Custom** to set exact dates. Select a repository and use **Trend** or **Breakdown** to inspect it and open the GitHub items. |
 | Where can I see coding activity? | Open **Activity** and choose **Projects** for the selected repositories or **Developer** for a GitHub username. Select a time range from four weeks through five years. Select a month or use the calendar arrows to see daily counts. Compare **Contributions in range** with **Lifetime contributions** since the developer joined GitHub. |
 | How do I change the shared accounts? | **Sources → Edit owners on GitHub** opens the shared user and organization list for a pull request. |
@@ -31,9 +34,9 @@ Project Atlas gives product owners and maintainers one place to see what each te
 
 While the page is visible it checks boards every minute. Repository milestones and release tags refresh on demand every three minutes. Recent commit activity refreshes hourly on demand. Longer windows load historical years when selected. Completed past years refresh daily. Overview workload counts exclude pull requests, archived entries and parent rollups. Insights counts non-archived issues, including parents, and pull requests separately. Atlas discovers open public boards under the configured users and organizations every ten minutes. It checks for changes to the shared owner settings every five minutes while the dashboard is in use. The dashboard also tracks its own work. [Atlas sprint](https://pipeline.theharithsanotes.com/#sprints?product=theharithsa-5) · [Atlas planning board](https://github.com/users/theharithsa/projects/5) · [Dashboard guide](docs/handbook.md)
 
-## Release v0.13.0
+## Release v0.14.0
 
-[Repository insights](https://pipeline.theharithsanotes.com/#insights) compares issue and pull request trends across public boards. Select a repository on the web or in the ranking, then choose a rolling timeframe or fixed dates to inspect specific work. [Counting rules](docs/handbook.md#compare-repositories) · [Release notes](CHANGELOG.md#0130--29-december-2026) · [Release record](https://github.com/theharithsa/project-atlas/pull/54)
+Follow a repository’s path from idea to production in [SDLC](https://pipeline.theharithsanotes.com/#sdlc). Open [Builds](https://pipeline.theharithsanotes.com/#builds) to inspect workflow results, timing, jobs and steps. Compare build counts across projects in [Insights](https://pipeline.theharithsanotes.com/#insights). The optional [operator functions](docs/observability.md) have a separate activation process. [Release notes](CHANGELOG.md#0140--29-december-2026) · [Release record](https://github.com/theharithsa/project-atlas/pull/56)
 
 ## Run locally
 
@@ -57,13 +60,16 @@ npm test
 
 The frontend uses Astryx’s Neutral theme in light and dark, CSS tokens and build-time Button and Badge components. It ships static HTML, CSS and JavaScript with self-hosted Phosphor icons and the Space Grotesk and JetBrains Mono fonts. Firebase Hosting routes `GET /api/v1/portfolio` to a Node.js function. The function lists public projects by owner, reads each open board as a signed-out visitor and discovers repositories from verified public issues and pull requests. An empty board can appear as soon as GitHub lists it. Add a public issue or PR from each repository to include its milestones and latest release. Personal mode reads individual public owners through the same collector and combines their boards and releases in the browser. The shared feed and each personal owner have independent caches. The browser never needs a GitHub token.
 
+Operators can enable an independent [GitHub delivery collector](docs/observability.md). Every two hours it discovers repositories in the approved account and organizations, including permitted private repositories, and sends structured delivery metadata to Dynatrace. An IAM-protected function can inspect individual build attempts. The shared owner file and personal portfolios cannot change the export scope. The dashboard continues to show public data only.
+
 | Source | Responsibility |
 | --- | --- |
 | [config/owners.json](config/owners.json) | Shared GitHub users and organizations, applied after merge without a Firebase deployment |
 | [site/](site/) | Themed workspace, interactive workload terrain, repository charts, contribution calendar, planning and release views |
 | [scripts/build.mjs](scripts/build.mjs) | Build the pinned Astryx CSS, control markup, icon sprite and fonts for Hosting |
 | [scripts/stage-hosting.mjs](scripts/stage-hosting.mjs) | Rebuild the public directory from the [reviewed inventory](scripts/site-files.mjs) with `npm run build:hosting` |
-| [functions/](functions/) | GitHub collection, visibility filtering, caching and the public HTTPS handler |
+| [functions/](functions/) | Public GitHub collection, visibility checks, caching, restricted build inspection and scheduled delivery logs |
+| [GitHub delivery logs](docs/observability.md) | Optional, separately deployed two-hour Dynatrace export, IAM access, secret setup, verification and recovery |
 | [firebase.json](firebase.json) | Dedicated Hosting site, staged public files, function rewrite and cache headers |
 | [docs/api.md](docs/api.md) | API contract, data scope, timestamps and failure behavior |
 | [skills/](skills/README.md) | Contributor and service instructions, updated alongside every repository change |

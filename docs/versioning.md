@@ -6,6 +6,10 @@ GitHub generated this repository from App Launchpad template version `1.14.2`, c
 
 Adopt future template changes selectively through an issue-linked PR. Compare the current and proposed upstream commits, preserve the product’s services and settings, and update the recorded template revision after validation.
 
+## v0.14.0 delivery and builds
+
+[PR #56](https://github.com/theharithsa/project-atlas/pull/56) adds SDLC, Builds, and project build summaries. The existing schema 1 feed gains [public delivery paths](api.md#public-delivery-evidence). Release the public function and verify its routes before switching Hosting. Shared owner settings, links and existing portfolio responses need no migration. Roll back Hosting and the matching public function together. The [optional export](observability.md) uses separate runtime identities, secret bindings, Firestore cursors and an explicitly approved destination. A public web release alone does not start the schedule.
+
 ## v0.13.0 repository insights
 
 [Repository insights](https://github.com/theharithsa/project-atlas/pull/54) adds a dashboard destination, fixed dates and item-level trends. The [schema 1 feed](api.md) adds nullable public creation and PR closure dates. Existing shared links and owner settings require no migration. Release the updated feed before Hosting so the new charts receive event dates.

@@ -15,8 +15,8 @@
     },
     "stack": {
       "status": "approved",
-      "value": "Browser ES modules with a locked Astryx control bundle and a Node.js 22 Firebase function.",
-      "approval": "Matches the existing live application and function artifact."
+      "value": "Browser ES modules with a locked Astryx control bundle and Node.js 22 Firebase functions. The optional worker uses Firestore checkpoints.",
+      "approval": "The existing stack supports the requested scheduled Firebase integration."
     },
     "hosting": {
       "status": "approved",
@@ -25,13 +25,13 @@
     },
     "privacy": {
       "status": "approved",
-      "value": "Discover open public Projects within the selected GitHub owner directories and verify public items and repositories anonymously. Authenticated local exports stay outside Git and Hosting.",
-      "approval": "Owner requested automatic discovery of newly created public projects within the existing portfolio."
+      "value": "Public portfolios use anonymous GitHub discovery. Operator-approved repository metadata stays separate from Git, Hosting and public responses. Only confirmed public jobs may use server-side recovery.",
+      "approval": "Owner approved separate collection of public and restricted metadata for the configured account and organization."
     },
     "observability": {
-      "status": "not-applicable",
-      "value": "The source release preserves Firebase provider and application health checks. No Dynatrace destination has been selected.",
-      "approval": "Import of the existing stack has no telemetry integration or new provider resources."
+      "status": "approved",
+      "value": "Export allowlisted GitHub delivery metadata every two hours to the approved Dynatrace environment. Keep tenant and credentials outside source.",
+      "approval": "Owner confirmed destination, repository scope and dedicated Firebase secrets. Activation requires separate verification."
     },
     "license": {
       "status": "approved",

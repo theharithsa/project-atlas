@@ -105,7 +105,7 @@
       "id": "service-portfolio-feed",
       "kind": "service",
       "path": "skills/service-portfolio-feed/SKILL.md",
-      "description": "Maintain the anonymous public GitHub collector, portfolio cache and Firebase HTTPS function.",
+      "description": "Maintain public portfolio collection, authenticated build inspection and scheduled GitHub delivery logs.",
       "dependsOn": [
         "project-implementation",
         "project-testing",
@@ -159,7 +159,7 @@
         "sh scripts/check.sh"
       ],
       "continuation": "skills/service-foundation-tooling/continuation.md",
-      "lastReviewedRevision": "189b6b99516aaaa7d09845312b396f7acc1f6c71"
+      "lastReviewedRevision": "5c83363c8e46a44111c39bb735f32bcd713c922a"
     },
     {
       "id": "portfolio-feed",
@@ -175,7 +175,13 @@
         "functions/owner-feed.js",
         "functions/activity.js",
         "functions/history.js",
-        "functions/lifetime.js"
+        "functions/lifetime.js",
+        "functions/delivery.js",
+        "functions/sync.js",
+        "functions/sync-github.js",
+        "functions/sync-records.js",
+        "functions/sync-export.js",
+        "functions/sync-public.js"
       ],
       "owner": "theharithsa",
       "status": "active",
@@ -183,13 +189,16 @@
       "contracts": [
         "docs/api.md",
         "firebase.json",
-        "config/owners.json"
+        "config/owners.json",
+        "docs/delivery-api.json",
+        "docs/observability.md",
+        ".github/atlas-sdlc.json"
       ],
       "testCommands": [
         "npm test"
       ],
       "continuation": "skills/service-portfolio-feed/continuation.md",
-      "lastReviewedRevision": "0f0bcaf1a588d564366f9610cf9bce5766a0bb20"
+      "lastReviewedRevision": "5c83363c8e46a44111c39bb735f32bcd713c922a"
     },
     {
       "id": "dashboard-web",
@@ -216,7 +225,12 @@
         "site/insights.css",
         "site/console.css",
         "site/workspace.js",
-        "site/workspace.css"
+        "site/workspace.css",
+        "site/sdlc.js",
+        "site/builds.js",
+        "site/build-model.js",
+        "site/delivery.js",
+        "site/delivery.css"
       ],
       "owner": "theharithsa",
       "status": "active",
@@ -232,7 +246,7 @@
         "npm test"
       ],
       "continuation": "skills/service-dashboard-web/continuation.md",
-      "lastReviewedRevision": "b7e68d3c2b1b9ff2cde61ed040f61d0abb573694"
+      "lastReviewedRevision": "5c83363c8e46a44111c39bb735f32bcd713c922a"
     }
   ]
 }
