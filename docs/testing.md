@@ -81,3 +81,5 @@ After the locked Functions install, run `node --test tests/sync.test.mjs`. The s
 For an approved activation, follow the [operator checks](observability.md#verification-and-recovery). Confirm the expected owner inventory with the actual runtime credential. Keep scheduler execution, HTTP acceptance and searchable Dynatrace logs as separate results. Record aggregate counts only in public evidence.
 
 Check the private checkpoint prefix, a denied unrelated key, concurrent and stale writes, platform and classic authorization schemes, and the source event field. Confirm that a synthetic transport probe cannot count as a GitHub delivery.
+
+Run `node --test tests/releases-api.test.mjs tests/delivery.test.mjs` after changing the [release API](release-discovery.md). Confirm draft exclusion, exact repository URLs, separate classes, conditional reads, incomplete pages, quota exhaustion, denied membership and zero-open, undated milestones.

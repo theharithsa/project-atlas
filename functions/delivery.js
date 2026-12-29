@@ -1,3 +1,4 @@
+import { publicReleasePage } from './releases.js';
 import { isGitHubLogin } from './owner-settings.js';
 import { publicOwnerFeed } from './owner-feed.js';
 
@@ -28,6 +29,8 @@ export function deliveryRoute(path, now = Date.now()) {
   if (!isGitHubLogin(login) || !isGitHubLogin(org) || /^\.+$/.test(name)) return null;
   const base = { owner: { kind, account: login.toLowerCase() }, repo: org + '/' + name };
   const [type, a, b, c] = resource.split('/');
+  if (type === 'releases' && positive(a) && +a <= 100 && resource === 'releases/' + a)
+    return { ...base, type, page: +a };
   if (resource === 'flow') return { ...base, type };
   if (type === 'jobs' && positive(a) && resource === 'jobs/' + a) return { ...base, type, id: a };
   if (
@@ -297,7 +300,7 @@ async function flow(repo, load) {
 
 // Recheck board membership even on a cache hit. Coalesce duplicate requests across
 // selected boards, retaining only the small public projection of a provider response.
-export function createDelivery(ownerFeed = publicOwnerFeed, load = read, clock = Date.now, recoverJobs = null) {
+export function createDelivery(ownerFeed = publicOwnerFeed, load = read, clock = Date.now, recoverJobs = null, releasePage = publicReleasePage) {
   const cache = new Map(),
     pending = new Map();
   return async (route) => {
@@ -307,6 +310,7 @@ export function createDelivery(ownerFeed = publicOwnerFeed, load = read, clock =
       .flatMap((p) => p.repos)
       .find((name) => name.toLowerCase() === route.repo.toLowerCase());
     if (!repo) throw Object.assign(new Error('Repository unavailable'), { status: 404 });
+    if (route.type === 'releases') return releasePage(repo, route.page);
     const key = [repo, route.type, route.from, route.through, route.page, route.id].join('|');
     const hit = cache.get(key);
     if (hit?.expires > clock()) return hit.value;

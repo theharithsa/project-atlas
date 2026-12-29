@@ -11,3 +11,5 @@ React and React DOM render controls at build time. The [build](../scripts/build.
 The local preview in `scripts/serve.mjs` serves the same web files and imports the collector directly. The optional `scripts/snapshot.py` tool is for a maintainer comparing the authenticated GitHub view. Its output may include private planning data and stays in the ignored `local-archive/` directory. It is outside Hosting, repository releases and the public feed.
 
 The service catalog is the machine-readable ownership record. Update the matching skill and continuation with material changes. [Catalog](../skills/catalog.json) · [API](api.md) · [Operations](delivery.md)
+
+The portfolio feed owns the anonymous [release collection and milestone reconciliation contract](release-discovery.md), including access checks, bounded response pages and the optional metadata convention.

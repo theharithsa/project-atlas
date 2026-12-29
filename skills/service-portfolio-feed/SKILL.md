@@ -42,3 +42,5 @@ Use the dedicated `atlas-sync/v1/` prefix in the existing Firebase Storage bucke
 For manual dispatch, cap the scheduled time at the worker clock before rounding to an even UTC hour. Keep the original time for late retries. Verify that checkpoint repair retains pending IDs and only reopens streams with premature boundaries.
 
 Use a dedicated `atlas-feed` runtime with no secret bindings in both recovery modes. Keep discovery independent of the optional coverage baseline. A new repository must never offset a missing fingerprint. Check the storage denial before leasing and restrict inspector verification to short-lived, inventory-matched samples. [Operator checks](../../docs/observability.md#coverage-and-deployment-checks)
+
+For [release discovery](../../docs/release-discovery.md), keep notes out of the board summary and require public membership before serving cached pages. Use the GitHub flag for class and an explicit publisher assertion for stage. Preserve closed milestones, distinct source failures, conditional validation and retry limits. Never substitute the worker token.

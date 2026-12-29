@@ -177,6 +177,7 @@
         "functions/history.js",
         "functions/lifetime.js",
         "functions/delivery.js",
+        "functions/releases.js",
         "functions/sync.js",
         "functions/sync-github.js",
         "functions/sync-records.js",

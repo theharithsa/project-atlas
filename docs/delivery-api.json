@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Project Atlas public delivery API",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "security": [],
   "paths": {
@@ -14,7 +14,10 @@
           "required": true,
           "schema": {
             "type": "string",
-            "enum": ["users", "orgs"]
+            "enum": [
+              "users",
+              "orgs"
+            ]
           }
         },
         {
@@ -165,7 +168,10 @@
           "required": true,
           "schema": {
             "type": "string",
-            "enum": ["users", "orgs"]
+            "enum": [
+              "users",
+              "orgs"
+            ]
           }
         },
         {
@@ -310,7 +316,10 @@
           "required": true,
           "schema": {
             "type": "string",
-            "enum": ["users", "orgs"]
+            "enum": [
+              "users",
+              "orgs"
+            ]
           }
         },
         {
@@ -402,6 +411,134 @@
       },
       "head": {
         "summary": "Check availability without a body",
+        "responses": {
+          "200": {
+            "description": "Available"
+          },
+          "404": {
+            "description": "Missing or invalid route or repository"
+          },
+          "405": {
+            "description": "Unsupported method"
+          },
+          "503": {
+            "description": "Source or capacity temporarily unavailable",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owners/{kind}/{login}/delivery/{repoOwner}/{repo}/releases/{page}": {
+      "parameters": [
+        {
+          "name": "kind",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "users",
+              "orgs"
+            ]
+          }
+        },
+        {
+          "name": "login",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "repoOwner",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "repo",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "page",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read a page of published stable and pre-release versions on a verified public repository",
+        "responses": {
+          "200": {
+            "description": "Verified public repository projection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "repo": {
+                      "type": "string"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "next": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "partial": {
+                      "type": "boolean"
+                    },
+                    "releases": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Release"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing or invalid route or repository"
+          },
+          "405": {
+            "description": "Unsupported method"
+          },
+          "503": {
+            "description": "Source or capacity temporarily unavailable",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "summary": "Check a public release page",
         "responses": {
           "200": {
             "description": "Available"
@@ -579,6 +716,90 @@
           },
           "guide": {
             "type": "string"
+          }
+        }
+      },
+      "Release": {
+        "type": "object",
+        "required": [
+          "repo",
+          "id",
+          "tagName",
+          "title",
+          "url",
+          "publishedAt",
+          "classification",
+          "notes",
+          "stage"
+        ],
+        "properties": {
+          "repo": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "tagName": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "stable",
+              "prerelease"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "build": {
+            "type": "string",
+            "nullable": true
+          },
+          "platform": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "android",
+              "ios",
+              "backend",
+              "web",
+              "other",
+              null
+            ]
+          },
+          "milestone": {
+            "type": "integer",
+            "nullable": true
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "development",
+              "internal-testing",
+              "closed-testing",
+              "open-beta",
+              "production",
+              "unknown"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "nullable": true
           }
         }
       }

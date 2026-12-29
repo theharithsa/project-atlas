@@ -338,7 +338,7 @@ test('public OpenAPI paths and operations agree with the production parser', asy
     page: 1,
     runId: 56,
   };
-  assert.equal(Object.keys(spec.paths).length, 3);
+  assert.equal(Object.keys(spec.paths).length, 4);
   for (const [path, item] of Object.entries(spec.paths)) {
     assert.ok(
       deliveryRoute(
