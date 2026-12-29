@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { atlasGitHubSync, atlasGitHubDetails, atlasPublicFeed } from '../functions/index.js';
-import { detailsHandler } from '../functions/sync.js';
+import { checkpointDatabase, detailsHandler } from '../functions/sync.js';
 import {
   scopeFrom,
   detailRoute,
@@ -90,6 +90,12 @@ test('deploying the public feed requires no codebase-wide secret parameters', ()
   const requireFunction = createRequire(new URL('../functions/index.js', import.meta.url));
   const { declaredParams } = requireFunction('firebase-functions/params');
   assert.deepEqual(declaredParams.filter((param) => param.type === 'secret'), []);
+});
+
+test('the export uses a dedicated checkpoint database even without operator configuration', () => {
+  const db = checkpointDatabase();
+  assert.equal(db.databaseId, 'atlas-sync');
+  assert.equal(checkpointDatabase(), db);
 });
 
 test('only the scheduled worker binds both secrets and only the public feed has a Hosting rewrite', async () => {

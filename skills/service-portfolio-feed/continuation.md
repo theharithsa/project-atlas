@@ -27,3 +27,5 @@ For [v0.12.1](https://github.com/theharithsa/project-atlas/issues/51), the stric
 [Issue #57](https://github.com/theharithsa/project-atlas/issues/57) adds `atlasGitHubSync` and `atlasGitHubDetails` to the existing codebase. Deployment and acceptance remain independent of the public route. Check the runtime PAT against the expected account and organization inventory, verify IAM denial, then compare a scheduled delivery receipt with a tenant query. Preserve per-stream state and event IDs across retries. [Operator runbook](../../docs/observability.md)
 
 The v0.14.0 public rollout targets only `atlasPublicFeed` and Hosting. Check the new SDLC, runs and jobs routes on the custom domain. Keep the export activation and query evidence on [#57](https://github.com/theharithsa/project-atlas/issues/57).
+
+For [#57](https://github.com/theharithsa/project-atlas/issues/57), check that only the worker can transact against the named checkpoint database. Verify default-database denial before the first scheduled export. Preserve existing cursors if moving an active installation.

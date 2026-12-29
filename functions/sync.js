@@ -12,6 +12,12 @@ const common = { region: 'us-east1', memory: '512MiB', minInstances: 0, maxInsta
 const account = (name) => name + '@' + (process.env.GCLOUD_PROJECT || 'local-preview') + '.iam.gserviceaccount.com';
 let database;
 
+// The Firebase project serves other apps. The runtime identity is authorized
+// only on this named database, including on the first run. Never fall back.
+export function checkpointDatabase() {
+  return (database ??= new Firestore({ databaseId: 'atlas-sync' }));
+}
+
 export const atlasGitHubSync = onSchedule(
   {
     ...common,
@@ -34,7 +40,7 @@ export const atlasGitHubSync = onSchedule(
         scope: scopeFrom(process.env),
         client: githubClient(process.env[github]),
         write: logWriter(tenant, process.env[dynatrace]),
-        claim: checkpoints((database ??= new Firestore()), tenant),
+        claim: checkpoints(checkpointDatabase(), tenant),
       });
     } catch (error) {
       // The scheduler wrapper logs thrown messages. Keep provider errors private.
