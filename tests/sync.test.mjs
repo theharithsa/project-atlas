@@ -492,6 +492,7 @@ test('failed export preserves lower bound, independent streams retry, successful
     scope,
     claim: checkpoints(db, tenant),
     scheduleTime: at(7200000),
+    clock: () => end + 3 * 86400000,
     collectors: {
       builds: async (c, r, s) => {
         starts.push(s);
@@ -555,6 +556,7 @@ test('404s produce one coverage warning per window, hold the cursor and recover 
     scope,
     claim: checkpoints(db, tenant),
     scheduleTime: at(7200000),
+    clock: () => end + 3 * 86400000,
     collectors: {
       deployments: async (c, r, s) => {
         starts.push(s);
@@ -604,7 +606,13 @@ test('checkpoint storage fixes the host, project, prefix and generation for cond
       if (options.method === 'GET') {
         assert.ok(decodeURIComponent(target.pathname).endsWith('/atlas-sync/v1/' + key + '.json'));
         if (seen.length === 1) return new Response(null, { status: 404 });
-        return new Response('{}', { headers: { 'content-length': '2', 'x-goog-generation': '98765432101234567' } });
+        return new Response('{}', {
+          headers: {
+            'content-length': '2',
+            'x-goog-generation': '98765432101234567',
+            'last-modified': new Date(end).toUTCString(),
+          },
+        });
       }
       assert.equal(target.searchParams.get('name'), 'atlas-sync/v1/' + key + '.json');
       if (target.searchParams.get('ifGenerationMatch') === '0')
@@ -618,7 +626,7 @@ test('checkpoint storage fixes the host, project, prefix and generation for cond
   assert.deepEqual(await store.read(key), { generation: '0', value: null });
   const generation = await store.replace(key, '0', {});
   assert.equal(generation, '98765432101234567');
-  assert.deepEqual(await store.read(key), { generation, value: {} });
+  assert.deepEqual(await store.read(key), { generation, modifiedAt: end, value: {} });
   await assert.rejects(store.replace(key, generation, {}), /lease_lost/);
   assert.deepEqual(seen, ['GET', 'POST', 'GET', 'POST']);
 });
@@ -627,7 +635,8 @@ test('checkpoint denial and missing generations fail closed before writing', asy
   const key = 'd'.repeat(64);
   for (const [response, message] of [
     [new Response('private error', { status: 403 }), 'storage_http'],
-    [new Response('{}', { headers: { 'content-length': '2' } }), 'storage_generation'],
+    [new Response('{}', { headers: { 'content-length': '2', 'x-goog-generation': '4' } }), 'storage_modified'],
+    [new Response('{}', { headers: { 'content-length': '2', 'last-modified': new Date(end).toUTCString() } }), 'storage_generation'],
   ]) {
     const store = checkpointStore('example-project', { token: async () => 'fixture', send: async () => response });
     await assert.rejects(store.read(key), { message });
@@ -639,4 +648,56 @@ test('two simultaneous claims on an empty object cannot both acquire it', async 
   const result = await Promise.allSettled([claim(repo, end), claim(repo, end)]);
   assert.equal(result.filter((entry) => entry.status === 'fulfilled').length, 1);
   assert.equal(result.find((entry) => entry.status === 'rejected').reason.code, 'lease_lost');
+});
+
+test('manual dispatch never closes a future window and a delayed retry never borrows a newer one', async () => {
+  const db = fakeDb();
+  const ranges = [];
+  const config = {
+    client: discover,
+    scope,
+    claim: checkpoints(db, tenant),
+    clock: () => end + 3600000,
+    scheduleTime: at(14400000),
+    collectors: {
+      work: async (_, r, from, until) => {
+        ranges.push([from, until]);
+        return { logs: [] };
+      },
+    },
+    write: async (rows) => rows.length,
+  };
+  assert.equal((await runSync(config)).accepted, 2);
+  assert.equal((await runSync(config)).accepted, 0);
+  const delayed = { ...config, clock: () => end + 21600000, scheduleTime: at(7200000) };
+  assert.equal((await runSync(delayed)).accepted, 0);
+  assert.equal((await runSync({ ...delayed, scheduleTime: at(14400000) })).accepted, 2);
+  assert.deepEqual(ranges, [[start, end], [start, end], [end, end + 7200000], [end, end + 7200000]]);
+  await assert.rejects(runSync({ ...config, scheduleTime: 'invalid' }), /sync_time/);
+});
+
+test('an early checkpoint reopens only unobserved time and preserves pending and lagging streams', async () => {
+  const db = fakeDb();
+  const claim = checkpoints(db, tenant);
+  const original = await claim(repo, end);
+  await original.finish({
+    inventory: { end },
+    builds: { end, pending: [14] },
+    work: { end: start, pending: [], unavailableAt: end },
+    commits: { end: start + 60000, pending: [] },
+  });
+  const modifiedAt = start + 3600000;
+  const doc = [...db.docs.values()][0];
+  doc.modifiedAt = modifiedAt;
+  const fixed = await claim(repo, end);
+  assert.equal(fixed.repaired, true);
+  assert.deepEqual(fixed.state.streams, {
+    inventory: { end: modifiedAt - 600000 },
+    builds: { end: modifiedAt - 600000, pending: [14] },
+    work: { end: start, pending: [] },
+    commits: { end: start + 60000, pending: [] },
+  });
+  await fixed.finish({ builds: { end, pending: [] } });
+  [...db.docs.values()][0].modifiedAt = end;
+  assert.equal((await claim(repo, end)).repaired, false);
 });
