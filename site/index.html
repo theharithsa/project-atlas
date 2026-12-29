@@ -74,6 +74,21 @@
         <a href="https://github.com/theharithsa/project-atlas">GitHub ↗</a>
       </nav>
     </footer>
+    <dialog id="insight-dates" aria-labelledby="dates-title" aria-describedby="dates-help">
+      <form method="dialog" novalidate>
+        <h2 id="dates-title">Custom timeframe</h2>
+        <p id="dates-help">Both dates are included in India time (IST).</p>
+        <div class="date-fields">
+          <label>Start date<input name="from" type="date" required aria-describedby="dates-preview" /></label>
+          <label>End date<input name="to" type="date" required aria-describedby="dates-preview" /></label>
+        </div>
+        <p id="dates-preview" role="status"></p>
+        <div class="date-actions">
+          <button type="button" id="cancel-dates">Cancel</button>
+          <button type="submit" id="apply-dates">Apply dates</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="share-dialog" aria-labelledby="share-title">
       <h2 id="share-title">Share this view</h2>
       <p id="share-help">Anyone with this link can open these public owners, this view and its filters using live GitHub data.</p>

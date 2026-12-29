@@ -2,7 +2,7 @@ import {ownerLists} from './portfolio.js';
 
 const pages = new Set(['overview','sprints','backlog','history','roadmap','activity','insights','sources']);
 const filters = ['product','board','sprint','show','period','scope','status','when','kind','view','offset','weeks','window','activity','developer','range','metric','month'];
-const insightFilters = ['repo','group','items','batch'];
+const insightFilters = ['repo','group','items','batch','from','to'];
 const activityFilters = ['activity','developer','range','metric','month'];
 
 export function dashboardPage(raw, params) {

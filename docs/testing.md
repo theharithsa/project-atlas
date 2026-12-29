@@ -46,6 +46,8 @@ For workspace navigation, open Work from Overview after choosing a timeframe. In
 
 Run `npm test` to build the local controls, exercise [the insight fixtures](../tests/insights.test.mjs) and check staged assets. On **Insights**, compare the two web totals with unique, non-archived issues and PRs on the selected boards. For **Closed & merged**, **Opened** and **Still open**, change the timeframe from seven days to All time. Compare both lines, the previous period, the web, rankings, breakdowns and source list against the same dated items in India time. Exclude unmerged PRs from delivery. Check the arrow keys, calendar boundaries, missing dates and the selected repository. Test a missing repository, an empty board and more than 20 repositories.
 
+For a **Custom** timeframe, check an inclusive single day, a historical week, a leap day and India midnight. Compare the previous window to the same number of days ending just before the start. Reject reversed, nonexistent and future dates, then retry. Check Cancel, Escape, a feed refresh during editing, Back, product and measure changes, and a shared custom link. Switching to a preset should clear both fixed dates.
+
 With light and dark appearances, check a desktop keyboard and narrow touch layout. Open a numbered spoke, compare its ranking and follow an item to GitHub. Share the filtered My portfolio view, reopen it, switch products, and verify that the repository filter clears. Check that the Work, Releases and Activity destinations still fit at phone width.
 
 ## Dependency verification

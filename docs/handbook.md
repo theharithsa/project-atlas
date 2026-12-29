@@ -52,7 +52,9 @@ The header counts currently discovered open public boards and unique linked repo
 
 Open **Insights** with **All products** or choose a single product. The repository web and ranking show work on those public boards by everyone who contributed. They exclude archived items. A parent issue counts as one issue. An item listed on several boards counts once. Work outside the selected boards is absent.
 
-Use **Measure** and **Timeframe** for the trend, repository web, ranking, breakdowns and GitHub items. Insights inherits the Overview window or starts with 30 days. The choices run from 7 days through 365 days, plus **All time** for all dated activity on these boards.
+Use **Measure** and **Timeframe** for the trend, repository web, ranking, breakdowns and GitHub items. Insights inherits the Overview window or starts with 30 days. Choose a rolling preset from 7 to 365 days, **All time** for all dated activity on these boards, or **Custom** for fixed dates.
+
+For a custom timeframe, choose **Start date** and **End date** and select **Apply dates**. Both days count in India time. Choose the same date twice for a single day. The end date can be as recent as the latest board check. For example, 14–20 December compares with 7–13 December. **Edit dates** reopens the selection. Cancel or Escape keeps the current view. A shared custom range stays fixed as the dashboard refreshes.
 
 | Measure | Which items count? | What do the rings show? |
 | --- | --- | --- |

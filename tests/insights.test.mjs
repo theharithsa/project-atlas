@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {samplePortfolio} from './fixtures/portfolio.mjs';
-import {elapsedGroups, insightData, outcomes, trendSeries} from '../site/insight-model.js';
+import {customPeriod, elapsedGroups, insightData, outcomes, trendSeries} from '../site/insight-model.js';
 import {insights, insightChange} from '../site/insights.js';
 import {deliveryTimeframe, timeframeOptions} from '../site/model.js';
 import {decodeView, resolveRoute, viewLink} from '../site/sharing.js';
@@ -156,4 +156,54 @@ test('rendered GitHub names are escaped and untrusted links are inert', () => {
   assert.doesNotMatch(html,/<script>|<img>|elsewhere.example/);
   assert.match(html,/&lt;script&gt;/);
   assert.match(html,/&lt;img&gt;/);
+});
+
+test('fixed dates are inclusive in IST and compare an equally long earlier window', () => {
+  const {projects,asOf} = fixture();
+  const board = projects[0], base = board.items[0];
+  board.items = ['2026-11-04T18:29:59Z','2026-11-04T18:30:00Z','2026-11-06T18:29:59Z',
+    '2026-11-06T18:30:00Z','2026-11-08T18:29:59Z','2026-11-08T18:30:00Z']
+    .map((instant,index) => ({...base,number:index+1,createdAt:instant,closedAt:instant}));
+  for (const measure of ['closed','opened','open']) {
+    if (measure === 'open') board.items.forEach(item => item.state='OPEN');
+    const model = insightData([board],asOf,measure,'custom','2026-11-07','2026-11-08');
+    assert.deepEqual(model.rows[0].items.map(i=>i.number),[4,5]);
+    assert.deepEqual(model.rows[0].previous.map(i=>i.number),[2,3]);
+    assert.deepEqual(trendSeries(model.rows[0].items,model.start,model.end).bins.map(b=>b.issues),[1,1]);
+  }
+});
+
+test('custom dates handle leap days, same-day reports, invalid URLs and later feed dates', () => {
+  assert.equal(customPeriod('2024-02-28','2024-03-01','2024-03-02').days,3);
+  const data = fixture();
+  const query = 'window=custom&from=2026-11-17&to=2026-11-17';
+  const html = render(data,query);
+  assert.equal(html.match(/class="trend-point"/g).length,1);
+  assert.match(html,/Change vs 16 Nov 2026/);
+  assert.equal(render({...data,asOf:'2026-12-05'},query),html);
+  for (const invalid of ['from=2026-11-01','from=2026-02-29&to=2026-03-01',
+    'from=2026-11-17&to=2026-11-16','from=2026-11-01&to=2026-11-19','from=bad&to=bad']) {
+    const message = render(data,'window=custom&'+invalid);
+    assert.match(message,/Custom timeframe unavailable/);
+    assert.doesNotMatch(message,/trend-point|rank-list/);
+  }
+});
+
+test('custom timeframe survives product, repository, state, measure and personal share links', () => {
+  const {projects} = fixture();
+  const initial = resolveRoute('#insights?scope=opened&group=2&batch=2',projects);
+  const dates = {from:'2026-11-01',to:'2026-11-15'};
+  const link = insightChange(initial,'insight-window','custom',dates);
+  assert.doesNotMatch(link,/group=|batch=/);
+  const route = resolveRoute(link,projects);
+  const address = viewLink('https://example.org/',{users:['alice'],organizations:[]},route);
+  for (const hash of [decodeView(new URL(address).hash).route,changeProduct(route,projects[0].key),
+    insightChange(route,'insight-scope','closed'),insightChange(route,'insight-repo',projects[0].repos[0]),
+    insightChange(route,'insight-items','Issue-CLOSED')]) {
+    const {q} = resolveRoute(hash,projects);
+    assert.equal(q.get('window'),'custom');
+    assert.equal(q.get('from'),dates.from);
+    assert.equal(q.get('to'),dates.to);
+  }
+  for (const preset of ['all','30d']) assert.doesNotMatch(insightChange(route,'insight-window',preset),/from=|to=/);
 });

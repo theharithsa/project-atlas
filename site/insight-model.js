@@ -30,11 +30,28 @@ function uniqueRows(products) {
   return rows;
 }
 
-export function insightData(products, asOf, scope, window) {
+// Dates in URLs are calendar days in India. Reject rollover (e.g. 31 April)
+// before calculating the range so an invalid share never shows other totals.
+export function customPeriod(from, to, asOf) {
+  const valid = value => /^\d{4}-\d{2}-\d{2}$/.test(value) && value >= '0001-01-01' &&
+    Number.isFinite(day(value)) && iso(day(value)) === value;
+  if (!valid(from) || !valid(to)) return {error:'Choose a valid start and end date.'};
+  if (from > to) return {error:'Choose an end date on or after the start date.'};
+  if (to > asOf) return {error:'Choose dates through ' + asOf + ', the latest board check.'};
+  return {from,through:to,days:day(to)-day(from)+1};
+}
+
+export function insightPeriod(asOf, window, from, to) {
+  if (window === 'custom') return customPeriod(from,to,asOf);
+  return deliveryTimeframe(asOf,window) || deliveryTimeframe(asOf,defaultTimeframe);
+}
+
+export function insightData(products, asOf, scope, window, from, to) {
   const measure = measures.find(([key]) => key === scope)?.[0] || measures[0][0];
   const all = window === 'all';
-  const range = deliveryTimeframe(asOf,window) || deliveryTimeframe(asOf,defaultTimeframe);
-  const end = day(asOf);
+  const range = insightPeriod(asOf,window,from,to);
+  if (range.error) return range;
+  const end = day(range.through);
   let start = all ? end : day(range.from);
   const rows = [];
   for (const {repo,unique} of uniqueRows(products).values()) {
@@ -70,8 +87,8 @@ export function trendSeries(items, start, end) {
     const date = new Date(first * DAY);
     let next = first+1;
     if (unit === 'Weekly') next = first + 7 - (date.getUTCDay()+6)%7;
-    if (unit === 'Monthly') next = Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,1)/DAY;
-    if (unit === 'Yearly') next = Date.UTC(date.getUTCFullYear()+1,0,1)/DAY;
+    if (unit === 'Monthly') next = date.setUTCMonth(date.getUTCMonth()+1,1)/DAY;
+    if (unit === 'Yearly') next = date.setUTCFullYear(date.getUTCFullYear()+1,0,1)/DAY;
     const bin = {from:iso(first), through:iso(Math.min(end,next-1)), issues:0,pulls:0};
     while (index < ordered.length && ordered[index].date < next) {
       const item = ordered[index++];

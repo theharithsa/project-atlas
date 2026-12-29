@@ -1,5 +1,5 @@
-import {compare, defaultTimeframe, fmt, iso, span, timeframeOptions} from './model.js';
-import {elapsedGroups, insightData, measures, outcomes, trendSeries, workCounts} from './insight-model.js';
+import {compare, day, defaultTimeframe, fmt, iso, span, timeframeOptions} from './model.js';
+import {customPeriod, elapsedGroups, insightData, insightPeriod, measures, outcomes, trendSeries, workCounts} from './insight-model.js';
 import {e, empty, external, icon, selectPicker, url} from './ui.js';
 
 const groupSize = 20;
@@ -10,21 +10,65 @@ const pageIndex = (value, length, size) =>
   Math.min(Math.max(0, Math.ceil(length / size) - 1), Math.max(0, parseInt(value,10) - 1 || 0));
 
 function href(r, changes) {
-  const {repo,group,items,batch,window,scope} = {...Object.fromEntries(r.q), ...changes};
-  return url('insights', r.product, {repo,group,items,batch,window,scope});
+  const {repo,group,items,batch,window,scope,from,to} = {...Object.fromEntries(r.q), ...changes};
+  return url('insights', r.product, {repo,group,items,batch,window,scope,
+    ...(window === 'custom' ? {from,to} : {})});
 }
 export function insightFilters(r) {
   const window = r.q.get('window') || defaultTimeframe;
   return selectPicker('insight-scope','Measure',measures,r.q.get('scope') || measures[0][0],{caption:true,leading:'filter',kind:'web'})
-    + selectPicker('insight-window','Timeframe',[...timeframeOptions,['all','All time']],window,
-      {caption:true,leading:'calendar',kind:'timeframe'});
+    + `<div class="insight-timeframe">${selectPicker('insight-window','Timeframe',
+      [...timeframeOptions,['all','All time'],['custom','Custom']],window,
+      {caption:true,leading:'calendar',kind:'timeframe'})}
+      ${window === 'custom' ? '<button type="button" id="edit-dates" aria-haspopup="dialog">Edit dates</button>' : ''}</div>`;
 }
 
-export function insightChange(r, id, value) {
+export function insightChange(r, id, value, dates = {}) {
   if (id === 'insight-scope') return href(r,{scope:value,group:null,items:null,batch:null});
-  if (id === 'insight-window') return href(r,{window:value,group:null,batch:null});
+  if (id === 'insight-window') return href(r,{window:value,from:dates.from,to:dates.to,group:null,batch:null});
   return href(r, id === 'insight-repo' ? {repo:value, group:null, items:null, batch:null}
     : {items:value, batch:null});
+}
+
+function previousLabel(start,end) {
+  const before = start - (end-start+1);
+  if (before < day('0001-01-01')) return 'the previous period';
+  return start === end ? fmt(iso(before),{day:'numeric',month:'short',year:'numeric'})
+    : span(iso(before),iso(start-1),true);
+}
+
+// The dialog lives outside the refreshed dashboard. An edit is local until
+// Apply, and Escape or Cancel leaves the previous selection and URL intact.
+export function editInsightDates(r, asOf, apply) {
+  const dialog = document.getElementById('insight-dates');
+  const form = dialog.querySelector('form');
+  const {from,to} = form.elements;
+  const preview = dialog.querySelector('#dates-preview');
+  const current = insightPeriod(asOf,r.q.get('window'),r.q.get('from'),r.q.get('to'));
+  const range = current.error ? insightPeriod(asOf,defaultTimeframe) : current;
+  from.max = to.max = asOf;
+  from.value = range.from;
+  to.value = range.through;
+  function validate() {
+    const result = customPeriod(from.value,to.value,asOf);
+    const invalid = Boolean(result.error);
+    preview.classList.toggle('date-error',invalid);
+    preview.textContent = result.error ||
+      `${number(result.days)} ${result.days === 1 ? 'day' : 'days'} · Previous period ${previousLabel(day(from.value),day(to.value))}`;
+    form.querySelector('#apply-dates').disabled = invalid;
+    return !invalid;
+  }
+  form.oninput = validate;
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (!validate()) return;
+    dialog.close();
+    apply(insightChange(r,'insight-window','custom',{from:from.value,to:to.value}));
+  };
+  dialog.querySelector('#cancel-dates').onclick = () => dialog.close();
+  validate();
+  dialog.showModal();
+  from.focus();
 }
 
 function pages(r, key, index, size, length) {
@@ -184,7 +228,7 @@ function trend(items, previous, model, selected, incomplete) {
       <span>${e(period)} · ${unit} · IST</span></div>
     <div class="trend-body">
       <div class="trend-summary">${summary('issues',names[0])}${summary('pulls',names[1])}
-        <small>${incomplete ? 'Partial coverage · comparison unavailable' : all ? 'All dated items' : 'Change vs ' + e(span(iso(start-(end-start+1)),iso(start-1)))}</small>
+        <small>${incomplete ? 'Partial coverage · comparison unavailable' : all ? 'All dated items' : 'Change vs ' + e(previousLabel(start,end))}</small>
       </div>
       <div class="trend-chart" role="group" aria-label="Inspect trend values with the left and right arrow keys">
         <div class="trend-scale" aria-hidden="true"><span>${number(top)}</span><span>${top%2 ? '' : number(top/2)}</span><span>0</span></div>
@@ -239,7 +283,8 @@ function itemList(items, issues, pulls, r, measure) {
 }
 
 export function insights(data, products, r) {
-  const model = insightData(products,data.asOf,r.q.get('scope'),r.q.get('window'));
+  const model = insightData(products,data.asOf,r.q.get('scope'),r.q.get('window'),r.q.get('from'),r.q.get('to'));
+  if (model.error) return empty('Custom timeframe unavailable',model.error+' Use Edit dates or choose a preset.');
   const {rows,measure,missing} = model;
   if (!rows.length) return empty('No linked repositories','Add a public issue or pull request to a selected GitHub board.');
   const requested = r.q.get('repo')?.toLowerCase();
@@ -254,13 +299,13 @@ export function insights(data, products, r) {
   const previous = selected ? selected.previous : rows.flatMap(row => row.previous);
   const missingTrend = !items.length && (selected?.missing ?? missing) > 0;
   const note = measure === 'closed' ? 'Issue closures and merged PRs by closure date. PRs closed without merging are excluded.'
-    : measure === 'open' ? 'Items opened during this period that are still open today.'
+    : measure === 'open' ? 'Items opened during this period that remain open at the latest check. Age is measured at that check.'
     : 'Items created during this period, grouped by their current state.';
   const breakdown = (kind,states) => {
     const noun = kind === 'Issue' ? 'Issues' : 'Pull requests';
     if (measure === 'opened') return outcomeChart(noun,states);
     const label = measure === 'open' ? noun+' · Age' : kind === 'Issue' ? 'Time to close' : 'Time to merge';
-    return outcomeChart(label,elapsedGroups(items,kind,measure,model.end));
+    return outcomeChart(label,elapsedGroups(items,kind,measure,day(data.asOf)));
   };
   const picker = selectPicker('insight-repo','Inspect repository',
     [['','All repositories'], ...rows.map(row => [row.repo,row.repo])], selected?.repo || '', {leading:'repo'});

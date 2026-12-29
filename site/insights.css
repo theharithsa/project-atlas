@@ -192,3 +192,40 @@
   .view-actions:has(.picker-web) .picker-chevron { margin-inline-end: 6px; }
   .view-actions:has(.picker-web) .picker-leading { display: none; }
 }
+
+.insight-timeframe { position: relative; width: 160px; min-width: 0; }
+.insight-timeframe .picker-timeframe { width: 100%; }
+@media (max-width: 680px) { .insight-timeframe { width: 100%; } }
+.insight-timeframe #edit-dates {
+  position: absolute; top: -6px; right: 0; padding: 6px 0 6px 4px;
+  background: transparent; color: var(--violet); border: 0; font: 650 12px/1.4 var(--font-family-body);
+}
+#edit-dates:hover { text-decoration: underline; }
+#insight-dates {
+  width: min(460px,94vw); border: 1px solid var(--border); border-radius: 16px;
+  padding: clamp(16px,4vw,24px); color: var(--ink); background: var(--paper); box-shadow: var(--menu-shadow);
+}
+#insight-dates h2 { font-size: 23px; }
+#dates-help { color: var(--sub); margin-top: 6px; line-height: 1.5; }
+.date-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-block: 20px 14px; }
+.date-fields label { display: grid; gap: 6px; min-width: 0; font-size: 13px; font-weight: 600; }
+.date-fields input {
+  min-width: 0; width: 100%; height: var(--field-height); border-radius: var(--radius-element);
+  padding: 0 10px; border: 1px solid var(--field-border); background: var(--paper); color: var(--ink);
+  font: var(--field-font); cursor: pointer;
+}
+.date-fields input::-webkit-calendar-picker-indicator { cursor: pointer; }
+#dates-preview { padding: 11px 12px; background: var(--tint); border-radius: 7px; font: 500 12px/1.6 var(--atlas-mono); }
+#dates-preview.date-error { color: var(--signal); }
+.date-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.date-actions button { min-height: var(--field-height); font-weight: 600; padding: 0 16px; }
+#apply-dates { background: var(--violet); border-color: var(--violet); color: var(--color-on-accent); }
+#cancel-dates:hover { background: var(--tint); }
+#apply-dates:enabled:hover { filter: brightness(1.1); }
+@media (max-width: 445px) {
+  .date-fields { grid-template-columns: minmax(0,1fr); }
+  .date-fields input { font-size: 16px; }
+}
+@media (max-width: 350px) {
+  .view-actions:has(.picker-web) { grid-template-columns: 1fr; }
+}

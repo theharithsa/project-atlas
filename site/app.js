@@ -6,7 +6,7 @@ import {decodeView, viewLink, linkedIssueFilter, resolveRoute, withSprintSelecti
 import {fetchSnapshot, maxPersonalOwners, ownerLists, personalPortfolio, preferencesKey, readPreferences, writePreferences} from './portfolio.js';
 import { prepare, portfolioInventory, timeframeOptions, defaultTimeframe, deliveryTimeframe } from './model.js';
 import { icon, e, external, url, productMark, selectPicker, setRoutePrefix, setRouteWindow } from './ui.js';
-import {insights, insightChange, insightFilters, stepTrend} from './insights.js';
+import {editInsightDates, insights, insightChange, insightFilters, stepTrend} from './insights.js';
 import { overview } from './overview.js';
 import {primaryNavigation, sectionNavigation, changeProduct} from './workspace.js';
 import { backlogPage, sprintPage, roadmapPage, historyPage, paintIssues, searchIssues, pageIssues, saveIssueView, restoreIssueView } from './work.js';
@@ -273,6 +273,7 @@ document.addEventListener('click', (event) => {
     pageIssues(Number(btn.dataset.pager));
     rememberIssueSearch();
   }
+  if (btn?.id === 'edit-dates') editInsightDates(r,data.asOf,setView);
   if (btn?.id === 'inspect-repo' || btn?.id === 'inspect-trend') {
     const heading = document.getElementById(btn.id === 'inspect-trend' ? 'trend-heading' : 'insight-detail');
     heading.focus({preventScroll:true});
@@ -328,6 +329,11 @@ document.addEventListener('change', (ev) => {
   if (ev.target.id === 'portfolio-mode') changePortfolio({...savedPreferences, mode:ev.target.value});
   if (ev.target.id === 'activity-range') setView(activityHref(r,{range:ev.target.value,month:null}));
   if (ev.target.id === 'activity-metric') setView(activityHref(r,{metric:ev.target.value}));
+  if (ev.target.id === 'insight-window' && ev.target.value === 'custom') {
+    ev.target.value = r.q.get('window') || defaultTimeframe;
+    editInsightDates(r,data.asOf,setView);
+    return;
+  }
   if (ev.target.id === 'insight-repo' || ev.target.id === 'insight-items' || ev.target.id === 'insight-scope' || ev.target.id === 'insight-window')
     setView(insightChange(r, ev.target.id, ev.target.value));
   if (ev.target.id === 'product-select') {
@@ -362,6 +368,7 @@ window.matchMedia('(max-width:580px)').addEventListener('change', () => {
   if (data && ['overview', 'roadmap'].includes(r?.page)) render();
 });
 window.addEventListener('hashchange', () => {
+  document.getElementById('insight-dates').close();
   const nextLink = decodeView(location.hash);
   const changedScope = nextLink?.prefix !== linked?.prefix;
   linked = nextLink;
