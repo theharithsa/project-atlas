@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { GoogleAuth } from 'google-auth-library';
 import { check, SyncError } from './sync-github.js';
 
@@ -37,6 +38,19 @@ export function checkpointStore(project, { token = accessToken, send = fetch } =
     throw new SyncError(res.status === 412 ? 'lease_lost' : 'storage_http', res.status);
   }
   return {
+    async verifyIsolation() {
+      // Probe a random, nonexistent sibling without reading object contents.
+      // A 404 would indicate visibility outside the dedicated prefix.
+      const probe = encodeURIComponent('atlas-sync-deny/' + randomUUID());
+      try {
+        const response = await request(base + '/' + probe + '?fields=generation');
+        await response?.body?.cancel();
+      } catch (error) {
+        if (error instanceof SyncError && error.code === 'storage_http' && error.status === 403) return true;
+        throw error;
+      }
+      throw new SyncError('storage_scope');
+    },
     async read(key) {
       const res = await request(base + '/' + name(key) + '?alt=media');
       if (!res) return { generation: '0', value: null };

@@ -31,3 +31,5 @@ The v0.14.0 public rollout targets only `atlasPublicFeed` and Hosting. Check the
 For [#57](https://github.com/theharithsa/project-atlas/issues/57), verify the checkpoint prefix and IAM condition. Test a denied unrelated key and a successful worker write. Confirm a full 204 receipt separately from the tenant query.
 
 For #57, test manual dispatch and delayed retries with a fixed clock. The [recovery procedure](../../docs/observability.md#verification-and-recovery) explains how to check previously premature windows without clearing checkpoints.
+
+For [#57](https://github.com/theharithsa/project-atlas/issues/57), inspect the actual feed identity and compare approved IDs with the worker inventory. Record the aggregate missing count separately from stream failures. Confirm a successful in-scope checkpoint, an outside 403, private inspection, projection denial and expiry of the temporary invoker binding. [Procedure](../../docs/observability.md#coverage-and-deployment-checks)

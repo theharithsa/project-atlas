@@ -1,3 +1,4 @@
+import { coverage, verifyInspector } from './sync-checks.js';
 import { checkpointStore } from './sync-storage.js';
 import { onRequest } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
@@ -28,18 +29,31 @@ export const atlasGitHubSync = onSchedule(
     let stats;
     try {
       const tenant = process.env.ATLAS_DYNATRACE_ENVIRONMENT_ID;
+      const store = checkpointStore(process.env.GCLOUD_PROJECT);
+      const isolated = await store.verifyIsolation();
       stats = await runSync({
+        onInventory: async (repos) => {
+          const counts = coverage(repos, process.env.ATLAS_SYNC_BASELINE);
+          try {
+            const inspection = await verifyInspector(repos, process.env);
+            if (inspection) console.info('atlas.github.inspection', inspection);
+          } catch (error) {
+            // An optional inspector smoke check must never interrupt delivery.
+            console.warn('atlas.github.inspection', error instanceof SyncError ? error.code : 'probe_failed');
+          }
+          return { isolated, ...counts };
+        },
         scheduleTime: event.scheduleTime,
         scope: scopeFrom(process.env),
         client: githubClient(process.env[github]),
         write: logWriter(tenant, process.env[dynatrace]),
-        claim: checkpoints(checkpointStore(process.env.GCLOUD_PROJECT), tenant),
+        claim: checkpoints(store, tenant),
       });
     } catch (error) {
       // The scheduler wrapper logs thrown messages. Keep provider errors private.
       throw new Error(error instanceof SyncError ? error.code : 'sync_setup');
     }
-    if (stats.unavailable || stats.failed) console.warn('atlas.github.sync', stats);
+    if (stats.unavailable || stats.failed || stats.missing) console.warn('atlas.github.sync', stats);
     else console.info('atlas.github.sync', stats);
     if (stats.failed || stats.behind) throw new Error('sync_incomplete');
   },

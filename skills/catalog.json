@@ -181,6 +181,7 @@
         "functions/sync-github.js",
         "functions/sync-records.js",
         "functions/sync-export.js",
+        "functions/sync-checks.js",
         "functions/sync-storage.js",
         "functions/sync-public.js"
       ],

@@ -21,3 +21,5 @@ For v0.14.0, compare the live SDLC path with the default-branch profile. Inspect
 Before deploying the worker, verify its secret bindings, the storage prefix condition, allowed checkpoint access and a denied unrelated key. Follow the [operator setup](../../docs/observability.md#operator-setup). Pause the schedule before changing cursor storage.
 
 When testing a scheduled release with Run now, check that the worker processes only closed intervals. Verify the generation and last modification time on checkpoint reads and watch for repair counts before evaluating the next scheduled window.
+
+Provision `atlas-feed` without project roles before deploying the public function. Deploy each target separately. Use an expiring inspector-only binding for the [optional worker check](../../docs/observability.md#coverage-and-deployment-checks). Remove it and the sample settings afterwards. Never assign project-wide invocation or impersonation for verification.

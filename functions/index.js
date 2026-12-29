@@ -18,9 +18,7 @@ export const atlasPublicFeed = onRequest(
     maxInstances: 2,
     minInstances: 0,
     invoker: 'public',
-    ...(process.env.ATLAS_PUBLIC_JOB_RECOVERY === 'true'
-      ? {serviceAccount: 'atlas-feed@' + process.env.GCLOUD_PROJECT + '.iam.gserviceaccount.com'}
-      : {}),
+    serviceAccount: 'atlas-feed@' + (process.env.GCLOUD_PROJECT || 'local-preview') + '.iam.gserviceaccount.com',
   },
   async (req, res) => {
     res.set('X-Content-Type-Options', 'nosniff');
