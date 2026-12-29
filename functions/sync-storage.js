@@ -42,7 +42,9 @@ export function checkpointStore(project, { token = accessToken, send = fetch } =
       if (!res) return { generation: '0', value: null };
       const size = Number(res.headers.get('content-length'));
       check(size > 0 && size <= 1000000, 'storage_size');
-      return { generation: generation(res.headers.get('x-goog-generation')), value: await res.json() };
+      const modifiedAt = Date.parse(res.headers.get('last-modified'));
+      check(Number.isSafeInteger(modifiedAt) && modifiedAt % 1000 === 0, 'storage_modified');
+      return { generation: generation(res.headers.get('x-goog-generation')), modifiedAt, value: await res.json() };
     },
     async replace(key, expected, value) {
       if (expected !== '0') generation(expected);

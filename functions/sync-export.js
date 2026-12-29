@@ -4,6 +4,7 @@ import { digest, inventoryLog, streams, unavailableLog } from './sync-records.js
 const interval = 2 * 60 * 60 * 1000;
 const day = 12 * interval;
 const maxBytes = 350000;
+const leaseDuration = 600000;
 
 // Validate and group the complete payload before making the first request.
 // A timeout can hide an accepted batch. Consumers deduplicate by event.id.
@@ -89,24 +90,44 @@ export function logWriter(tenant, token, { send = fetch, sleep = wait, deadline 
 export function checkpoints(store, tenant, clock = Date.now) {
   return async (repo, end) => {
     const key = digest('v1:' + tenant + ':' + repo.id);
-    const { generation, value } = await store.read(key);
+    const { generation, value, modifiedAt } = await store.read(key);
     const doc = generation === '0' ? { start: end - interval, streams: {} } : value;
     check(doc && Number.isSafeInteger(doc.start) && doc.start % 1000 === 0 && doc.streams, 'sync_state');
     check(doc.expires === undefined || doc.expires <= clock(), 'sync_busy');
-    const state = { start: doc.start, streams: doc.streams };
-    const lease = await store.replace(key, generation, { ...state, expires: clock() + 600000 });
+    const state = { start: doc.start, streams: { ...doc.streams } };
+    // Earlier manual dispatches could commit the next scheduled boundary.
+    // A cursor beyond its own write time is impossible. Reopen from before
+    // that invocation, preserving pending IDs and any lagging streams.
+    let repaired = false;
+    if (Number.isSafeInteger(modifiedAt)) {
+      const safeStart = Math.max(doc.start, modifiedAt - leaseDuration);
+      for (const [name, cursor] of Object.entries(state.streams)) {
+        if (cursor.end > modifiedAt) {
+          state.streams[name] = { ...cursor, end: safeStart };
+          repaired = true;
+        }
+        if (cursor.unavailableAt > modifiedAt) {
+          delete state.streams[name].unavailableAt;
+          repaired = true;
+        }
+      }
+    }
+    const lease = await store.replace(key, generation, { ...state, expires: clock() + leaseDuration });
     return {
       state,
+      repaired,
       finish: (next) => store.replace(key, lease, { start: state.start, streams: next }),
     };
   };
 }
 
-export async function runSync({ client, scope, claim, write, scheduleTime, collectors = streams }) {
-  const end = Math.floor(Date.parse(scheduleTime) / interval) * interval;
+export async function runSync({ client, scope, claim, write, scheduleTime, collectors = streams, clock = Date.now }) {
+  // Run-now requests may carry the next cron boundary. Delayed retries must
+  // still honor the original schedule when it is earlier than the clock.
+  const end = Math.floor(Math.min(Date.parse(scheduleTime), clock()) / interval) * interval;
   check(Number.isSafeInteger(end) && end > interval, 'sync_time');
   const repos = await inventory(client, scope);
-  const stats = { repositories: repos.length, accepted: 0, unavailable: 0, failed: 0, behind: 0, errors: {} };
+  const stats = { repositories: repos.length, accepted: 0, unavailable: 0, failed: 0, behind: 0, repaired: 0, errors: {} };
   function failure(err, source) {
     const code = err instanceof SyncError ? err.code : 'unexpected';
     const key = source + '.' + code + (err instanceof SyncError && err.status ? '.' + err.status : '');
@@ -114,7 +135,8 @@ export async function runSync({ client, scope, claim, write, scheduleTime, colle
     stats.failed++;
   }
   async function syncOne(repo) {
-    const { state, finish } = await claim(repo, end);
+    const { state, finish, repaired } = await claim(repo, end);
+    if (repaired) stats.repaired++;
     const next = { ...state.streams };
     const logs = [];
     if ((next.inventory?.end || 0) < end) {
