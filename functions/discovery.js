@@ -14,7 +14,7 @@ function nextCursor(link) {
 // Cache membership only. Every feed refresh still verifies each board while signed out.
 export function createProjectDirectory(readPage, clock = Date.now) {
   const cache = new Map();
-  return async function discover({account, kind}, loadPage = readPage) {
+  async function discover({account, kind}, loadPage = readPage) {
     const endpoint = new URL(api + '/' + kind + '/' + account + '/projectsV2');
     const key = endpoint.href;
     const cached = cache.get(key);
@@ -39,7 +39,8 @@ export function createProjectDirectory(readPage, clock = Date.now) {
       const cursor = nextCursor(response.headers.get('link'));
       if (!cursor) {
         const boards = [...found.values()];
-        cache.set(key, {boards, expires: clock() + directoryRefreshSeconds * 1000});
+        const checked = clock();
+        cache.set(key, {boards, expires: checked + directoryRefreshSeconds * 1000, recentUntil: checked + 3600000});
         return boards;
       }
       if (seenCursors.has(cursor)) throw new Error('Repeated project directory cursor');
@@ -48,5 +49,13 @@ export function createProjectDirectory(readPage, clock = Date.now) {
       endpoint.searchParams.set('after', cursor);
     }
     throw new Error('Project directory exceeds page limit');
+  }
+  // These are discovery candidates only. Callers must verify each signed-out
+  // board again, including its current owner, visibility and open state.
+  discover.recent = ({account, kind}) => {
+    const hit = cache.get(api + '/' + kind + '/' + account + '/projectsV2');
+    if (!hit || clock() >= hit.recentUntil) return null;
+    return hit.boards;
   };
+  return discover;
 }

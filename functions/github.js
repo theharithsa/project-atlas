@@ -18,10 +18,12 @@ class SourceError extends Error {
   }
 }
 let personalRestPauseUntil = 0;
+let restReset = 0;
 async function readGitHub(url, accept = 'text/html', method = 'GET', deadline) {
   const rest = accept === 'application/vnd.github+json';
+  if (rest && Date.now() < restReset) throw new SourceError(429);
   if (deadline && rest && Date.now() < personalRestPauseUntil)
-    throw new Error('GitHub REST capacity reserved for the shared feed');
+    throw new SourceError(429);
   const response = await fetch(url, {
     headers: {
       ...headers,
@@ -35,6 +37,12 @@ async function readGitHub(url, accept = 'text/html', method = 'GET', deadline) {
   if (rest) {
     const remaining = response.headers.get('x-ratelimit-remaining');
     const reset = Number(response.headers.get('x-ratelimit-reset')) * 1000;
+    if (remaining === '0' || response.status === 429 || response.headers.has('retry-after')) {
+      const retry = response.headers.get('retry-after');
+      const until = /^\d+$/.test(retry) ? Date.now() + Number(retry) * 1000 : Date.parse(retry);
+      restReset = Math.max(restReset, reset || 0, until || 0, Date.now() + 60000);
+      if (!response.ok) throw new SourceError(429);
+    }
     if (remaining !== null && Number(remaining) <= 10 && Number.isFinite(reset))
       personalRestPauseUntil = Math.max(personalRestPauseUntil, Math.min(reset, Date.now() + 3_600_000));
   }
@@ -422,9 +430,16 @@ export async function collectPortfolio(loadSettings = publishedOwnerSettings, st
   if (stale) unavailable.push({owner: 'Portfolio settings', reason: 'Using the last verified owner list'});
   for (const [i, result] of directories.entries()) {
     if (result.status === 'fulfilled') boards.push(...result.value);
-    else unavailable.push({owner: owners[i].account, reason: 'Public project directory unavailable'});
+    else {
+      const candidates = result.reason?.status === 429 ? discover.recent?.(owners[i]) : null;
+      if (candidates) boards.push(...candidates);
+      unavailable.push({
+        owner: owners[i].account,
+        reason: candidates ? 'Directory rate limited. Rechecking previously listed public boards' : 'Public project directory unavailable',
+      });
+    }
   }
-  if (directories.length && directories.every((r) => r.status === 'rejected'))
+  if (!boards.length && directories.length && directories.every((r) => r.status === 'rejected'))
     throw directories.length === 1 ? directories[0].reason : new Error('Public project directories temporarily unavailable');
   const boardsFound = await boundedResults(boards, board => collectBoard(board, read));
   for (const [i, result] of boardsFound.entries()) {

@@ -102,3 +102,42 @@ test('an empty board is visible during a partial directory outage and disappears
   assert.deepEqual(next.unavailable, []);
   assert.equal(reads, 2);
 });
+
+test('rate-limited discovery uses recent addresses only and checks live public membership every time', async () => {
+  const account = {account:'theharithsa',kind:'users'};
+  const config = async () => ({owners:[account],stale:false});
+  let now=0, visible=true, checks=0, status=429;
+  const discover=createProjectDirectory(undefined,()=>now);
+  const state={discover,repoCache:new Map()};
+  const read=async url=>{
+    const {pathname}=new URL(url);
+    if (pathname==='/users/theharithsa/projectsV2'){
+      if(now)throw Object.assign(Error('Directory unavailable'),{status});
+      return page([entry(71,{owner:{login:account.account}})]);
+    }
+    if(pathname==='/users/theharithsa/projects/71'){
+      checks++;
+      return new Response(boardHtml(71,visible));
+    }
+    if(pathname==='/memexes/71/paginated_items')
+      return Response.json({nodes:[],pageInfo:{hasNextPage:false},totalCount:{value:0,isApproximate:false}});
+    throw Error('Unexpected URL');
+  };
+  await collectPortfolio(config,state,read);
+  now=directoryRefreshSeconds*1000;
+  const fallback=await collectPortfolio(config,state,read);
+  assert.equal(fallback.projects.length,1);
+  assert.match(fallback.unavailable[0].reason,/rate limited/);
+  visible=false;
+  const revoked=await collectPortfolio(config,state,read);
+  assert.deepEqual(revoked.projects,[]);
+  assert.deepEqual(revoked.repositories,{});
+  assert.equal(checks,3);
+  assert.equal(discover.recent({...account,kind:'orgs'}),null);
+  status=404;
+  await assert.rejects(collectPortfolio(config,state,read));
+  status=429;
+  now=3600000;
+  await assert.rejects(collectPortfolio(config,state,read));
+  assert.equal(checks,3);
+});
