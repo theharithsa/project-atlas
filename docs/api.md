@@ -80,7 +80,9 @@ The [v1 delivery contract](delivery-api.json) extends the anonymous owner routes
 - `flow` reads the optional [repository profile](../.github/atlas-sdlc.json) from the public default branch and returns default and active branch names, workflow names, recent runs and the newest reported deployment status per observed environment in a bounded public sample. Missing sources remain null. An environment record is evidence for that deployment only. A published release or green build alone cannot establish production status.
 - `jobs/{runId}` reads up to 100 latest-attempt jobs for that repository and run. Records include step outcomes and timestamps. Use the original GitHub run for additional jobs and logs.
 
-Unknown routes, invalid dates, unlisted repositories and missing owners return 404. Other methods return 405. Capacity and upstream failures return 503 with Retry-After. The function coalesces identical reads, caps concurrent requests and caches bounded, projected data in memory. Client requests are read-only snapshots. Provider request logs are the audit boundary. There is no browser telemetry or persistent delivery store.
+Unknown routes, invalid dates, unlisted repositories and missing owners return 404. Other methods return 405. Capacity and upstream failures return 503 with Retry-After. The function coalesces identical reads, caps concurrent requests and caches bounded, projected data in memory. Client requests are read-only snapshots. Provider request logs are the audit boundary. The browser sends no telemetry. The public feed uses in-memory caches.
+
+If enabled, a 403 or quota response for jobs can trigger a private, workload-authenticated lookup of the same public projection. The server verifies public board membership and the inspector checks repository visibility before and after the read. A failed lookup preserves the original error and retry information. The [restricted API and worker contract](observability.md) describes the separate operator paths, credentials and checkpoint store. Neither function has a Hosting rewrite.
 
 ### Repository SDLC paths
 

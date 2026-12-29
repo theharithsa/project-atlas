@@ -73,3 +73,9 @@ In desktop and narrow mobile layouts, open SDLC on a repository with pre-product
 Open Insights → Builds by project and select a project. Compare the timeframe with Builds. Load older pages and reconcile unique run IDs, outcomes and durations against GitHub for one fixed India-time week. Check explicit zero results, unknown timing, failures, cancellations, the branch filter and Runtime. Expand a job and a step, open a personal link in a new session and verify that dates, branch, chart, outcome and workflow survive. Try an unavailable repository and confirm recovery.
 
 For release, deploy the owner routes before the web assets. Recheck the membership guard, partial results, the configured profile and the job links on the custom domain. Restore the prior Hosting version and matching feed source if the contract fails.
+
+## Scheduled collection and inspection
+
+After the locked Functions install, run `node --test tests/sync.test.mjs`. The suite uses fixtures for private and public sources, paginated responses, replay, throttling, partial ingestion and lease contention. It verifies the generated function bindings, visibility changes during an inspection, failure redaction and absence of private Hosting routes. No secrets or network writes are required.
+
+For an approved activation, follow the [operator checks](observability.md#verification-and-recovery). Confirm the expected owner inventory with the actual runtime credential. Keep scheduler execution, HTTP acceptance and searchable Dynatrace logs as separate results. Record aggregate counts only in public evidence.

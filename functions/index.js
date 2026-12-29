@@ -5,7 +5,10 @@ import { onRequest } from 'firebase-functions/v2/https';
 import { currentPortfolio } from './feed.js';
 import {ownerFromPath, publicOwnerFeed, missingOwner} from './owner-feed.js';
 
-const publicDelivery = createDelivery(deliveryMembership(currentPortfolio));
+import {recoverPublicJobs} from './sync-public.js';
+export {atlasGitHubDetails, atlasGitHubSync} from './sync.js';
+
+const publicDelivery = createDelivery(deliveryMembership(currentPortfolio), undefined, Date.now, recoverPublicJobs);
 
 export const atlasPublicFeed = onRequest(
   {
@@ -15,6 +18,9 @@ export const atlasPublicFeed = onRequest(
     maxInstances: 2,
     minInstances: 0,
     invoker: 'public',
+    ...(process.env.ATLAS_PUBLIC_JOB_RECOVERY === 'true'
+      ? {serviceAccount: 'atlas-feed@' + process.env.GCLOUD_PROJECT + '.iam.gserviceaccount.com'}
+      : {}),
   },
   async (req, res) => {
     res.set('X-Content-Type-Options', 'nosniff');

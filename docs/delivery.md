@@ -39,18 +39,18 @@ npm ci --prefix functions --engine-strict --ignore-scripts
 npm audit --omit=dev
 npm audit --prefix functions --omit=dev
 sh scripts/check.sh
-firebase deploy --project the-harithsa-notes-94 --only functions:project-atlas,hosting:the-harithsa-notes-pipeline
+firebase deploy --project the-harithsa-notes-94 --only functions:project-atlas:atlasPublicFeed,hosting:the-harithsa-notes-pipeline
 ```
 
-Use the named Hosting site and codebase because this Firebase project also hosts other products. Check HTTPS, `GET /api/v1/portfolio`, source coverage, a sprint drilldown and closed-issue history against a public GitHub issue. Verify a public single-owner request, then switch between shared and personal in the browser. Open a linked personal sprint in a separate browser tab and verify the return to the recipient’s dashboard. Compare project and developer activity to the corresponding public GitHub commit sources for the reported window. Record the hosting version and function revision separately from the Git commit.
+Target the public function individually. The codebase also includes a restricted inspector and a scheduled worker. A whole-codebase deploy can start exporting repository metadata. Follow [operator setup](observability.md#operator-setup) separately for those functions. This Firebase project also hosts other products. Check HTTPS, `GET /api/v1/portfolio`, source coverage, a sprint drilldown and closed-issue history against a public GitHub issue. Verify a public single-owner request, then switch between shared and personal in the browser. Open a linked personal sprint in a separate browser tab and verify the return to the recipient’s dashboard. Compare project and developer activity to the corresponding public GitHub commit sources for the reported window. Record the hosting version and function revision separately from the Git commit.
 
 For frontend-only releases, target the named Hosting site with `firebase deploy --project the-harithsa-notes-94 --only hosting:the-harithsa-notes-pipeline`. Hosting builds the pinned Astryx assets before uploading. Verify the compiled assets and the runtime feed independently. The opening runs while the feed loads, dismisses on first input and honors the browser’s reduced-motion setting.
 
-For changes that add public item dates, deploy the Functions codebase first. Check the shared and single-owner responses for timestamps on public issues and PRs before deploying Hosting. Compare the same fixed dates, measure and repository in the public trend and GitHub items. [Insights walkthrough](testing.md#repository-insights)
+For changes that add public item dates, deploy only `atlasPublicFeed` first. Check the shared and single-owner responses for timestamps on public issues and PRs before deploying Hosting. Compare the same fixed dates, measure and repository in the public trend and GitHub items. [Insights walkthrough](testing.md#repository-insights)
 
 ## Recover
 
-For a bad frontend release, restore the previous version of the dedicated Atlas site from Firebase Hosting release history. For a collector or schema regression, redeploy the known-good function source and locked dependencies from its tag. If the response contract changed, restore a compatible frontend and function together. Recheck the feed, the release roadmap and local-file denial. The app has no persisted customer records to migrate.
+For a bad frontend release, restore the previous version of the dedicated Atlas site from Firebase Hosting release history. For a collector or schema regression, redeploy the known-good function source and locked dependencies from its tag. If the response contract changed, restore a compatible frontend and function together. Recheck the feed, the release roadmap and local-file denial. The public feed uses memory caches. Preserve private worker checkpoints during recovery. [Worker recovery](observability.md#verification-and-recovery)
 
 For a history change, open both project and developer five-year views on the custom domain. Compare totals for the displayed dates with the native GitHub sources and verify a historical month on a shared URL.
 

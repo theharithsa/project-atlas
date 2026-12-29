@@ -60,13 +60,16 @@ npm test
 
 The frontend uses Astryx’s Neutral theme in light and dark, CSS tokens and build-time Button and Badge components. It ships static HTML, CSS and JavaScript with self-hosted Phosphor icons and the Space Grotesk and JetBrains Mono fonts. Firebase Hosting routes `GET /api/v1/portfolio` to a Node.js function. The function lists public projects by owner, reads each open board as a signed-out visitor and discovers repositories from verified public issues and pull requests. An empty board can appear as soon as GitHub lists it. Add a public issue or PR from each repository to include its milestones and latest release. Personal mode reads individual public owners through the same collector and combines their boards and releases in the browser. The shared feed and each personal owner have independent caches. The browser never needs a GitHub token.
 
+Operators can enable an independent [GitHub delivery collector](docs/observability.md). Every two hours it discovers repositories in the approved account and organizations, including permitted private repositories, and sends structured delivery metadata to Dynatrace. An IAM-protected function can inspect individual build attempts. The shared owner file and personal portfolios cannot change the export scope. The dashboard continues to show public data only.
+
 | Source | Responsibility |
 | --- | --- |
 | [config/owners.json](config/owners.json) | Shared GitHub users and organizations, applied after merge without a Firebase deployment |
 | [site/](site/) | Themed workspace, interactive workload terrain, repository charts, contribution calendar, planning and release views |
 | [scripts/build.mjs](scripts/build.mjs) | Build the pinned Astryx CSS, control markup, icon sprite and fonts for Hosting |
 | [scripts/stage-hosting.mjs](scripts/stage-hosting.mjs) | Rebuild the public directory from the [reviewed inventory](scripts/site-files.mjs) with `npm run build:hosting` |
-| [functions/](functions/) | GitHub collection, visibility filtering, caching and the public HTTPS handler |
+| [functions/](functions/) | Public GitHub collection, visibility checks, caching, restricted build inspection and scheduled delivery logs |
+| [GitHub delivery logs](docs/observability.md) | Optional, separately deployed two-hour Dynatrace export, IAM access, secret setup, verification and recovery |
 | [firebase.json](firebase.json) | Dedicated Hosting site, staged public files, function rewrite and cache headers |
 | [docs/api.md](docs/api.md) | API contract, data scope, timestamps and failure behavior |
 | [skills/](skills/README.md) | Contributor and service instructions, updated alongside every repository change |

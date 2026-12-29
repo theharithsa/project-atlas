@@ -105,7 +105,7 @@
       "id": "service-portfolio-feed",
       "kind": "service",
       "path": "skills/service-portfolio-feed/SKILL.md",
-      "description": "Maintain the anonymous public GitHub collector, portfolio cache and Firebase HTTPS function.",
+      "description": "Maintain public portfolio collection, authenticated build inspection and scheduled GitHub delivery logs.",
       "dependsOn": [
         "project-implementation",
         "project-testing",
@@ -176,7 +176,12 @@
         "functions/activity.js",
         "functions/history.js",
         "functions/lifetime.js",
-        "functions/delivery.js"
+        "functions/delivery.js",
+        "functions/sync.js",
+        "functions/sync-github.js",
+        "functions/sync-records.js",
+        "functions/sync-export.js",
+        "functions/sync-public.js"
       ],
       "owner": "theharithsa",
       "status": "active",
@@ -186,6 +191,7 @@
         "firebase.json",
         "config/owners.json",
         "docs/delivery-api.json",
+        "docs/observability.md",
         ".github/atlas-sdlc.json"
       ],
       "testCommands": [

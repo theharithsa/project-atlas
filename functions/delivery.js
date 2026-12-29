@@ -149,6 +149,8 @@ async function read(url) {
       if (!response.ok) cooldown();
     }
   }
+  if (rest && response.status === 403)
+    throw Object.assign(new Error('GitHub access unavailable'), { status: 403 });
   ensure(response.ok && response.body);
   let length = 0,
     body = '';
@@ -295,7 +297,7 @@ async function flow(repo, load) {
 
 // Recheck board membership even on a cache hit. Coalesce duplicate requests across
 // selected boards, retaining only the small public projection of a provider response.
-export function createDelivery(ownerFeed = publicOwnerFeed, load = read, clock = Date.now) {
+export function createDelivery(ownerFeed = publicOwnerFeed, load = read, clock = Date.now, recoverJobs = null) {
   const cache = new Map(),
     pending = new Map();
   return async (route) => {
@@ -311,10 +313,19 @@ export function createDelivery(ownerFeed = publicOwnerFeed, load = read, clock =
     if (pending.has(key)) return pending.get(key);
     ensure(pending.size < 6);
     const task = (async () => {
-      const data =
-        route.type === 'flow'
-          ? await flow(repo, load)
-          : await (route.type === 'jobs' ? jobs : runs)({ ...route, repo }, load);
+      let data;
+      if (route.type === 'jobs') {
+        try {
+          data = await jobs({ ...route, repo }, load);
+        } catch (error) {
+          if (!recoverJobs || !(error.retryAfter || error.status === 403)) throw error;
+          try {
+            data = await recoverJobs(repo, route.id);
+          } catch {
+            throw error;
+          }
+        }
+      } else data = route.type === 'flow' ? await flow(repo, load) : await runs({ ...route, repo }, load);
       const value = { repo, checkedAt: iso(clock()), ...data };
       cache.delete(key);
       if (cache.size >= 120) cache.delete(cache.keys().next().value);

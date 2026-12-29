@@ -1,0 +1,76 @@
+import { Firestore } from '@google-cloud/firestore';
+import { defineSecret } from 'firebase-functions/params';
+import { onRequest } from 'firebase-functions/v2/https';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
+import { detailRoute, githubClient, inspectRun, scopeFrom, SyncError } from './sync-github.js';
+import { checkpoints, logWriter, runSync } from './sync-export.js';
+
+const github = defineSecret('ATLAS_GITHUB_PAT');
+const dynatrace = defineSecret('ATLAS_DYNATRACE_TOKEN');
+const common = { region: 'us-east1', memory: '512MiB', minInstances: 0, maxInstances: 1 };
+const account = (name) => name + '@' + (process.env.GCLOUD_PROJECT || 'local-preview') + '.iam.gserviceaccount.com';
+let database;
+
+export const atlasGitHubSync = onSchedule(
+  {
+    ...common,
+    serviceAccount: account('atlas-sync'),
+    schedule: '0 */2 * * *',
+    timeZone: 'UTC',
+    timeoutSeconds: 540,
+    concurrency: 1,
+    retryCount: 2,
+    minBackoffSeconds: 300,
+    maxBackoffSeconds: 900,
+    secrets: [github, dynatrace],
+  },
+  async (event) => {
+    let stats;
+    try {
+      const tenant = process.env.ATLAS_DYNATRACE_ENVIRONMENT_ID;
+      stats = await runSync({
+        scheduleTime: event.scheduleTime,
+        scope: scopeFrom(process.env),
+        client: githubClient(github.value()),
+        write: logWriter(tenant, dynatrace.value()),
+        claim: checkpoints((database ??= new Firestore()), tenant),
+      });
+    } catch (error) {
+      // The scheduler wrapper logs thrown messages. Keep provider errors private.
+      throw new Error(error instanceof SyncError ? error.code : 'sync_setup');
+    }
+    if (stats.unavailable || stats.failed) console.warn('atlas.github.sync', stats);
+    else console.info('atlas.github.sync', stats);
+    if (stats.failed || stats.behind) throw new Error('sync_incomplete');
+  },
+);
+
+export async function detailsHandler(
+  req,
+  res,
+  env = process.env,
+  clientFactory = () => githubClient(github.value(), { limit: 16, deadline: Date.now() + 35000 }),
+) {
+  res.set('Cache-Control', 'private, no-store').set('X-Content-Type-Options', 'nosniff');
+  if (req.method !== 'GET') return res.set('Allow', 'GET').status(405).end();
+  try {
+    const route = detailRoute(req.path, scopeFrom(env));
+    if (!route || Object.keys(req.query).length) return res.status(404).end();
+    return res.json(await inspectRun(clientFactory(), route));
+  } catch (error) {
+    if (error instanceof SyncError && error.status === 404) return res.status(404).end();
+    return res.set('Retry-After', '60').status(503).json({ error: 'details_unavailable' });
+  }
+}
+
+export const atlasGitHubDetails = onRequest(
+  {
+    ...common,
+    serviceAccount: account('atlas-inspect'),
+    invoker: 'private',
+    timeoutSeconds: 60,
+    concurrency: 3,
+    secrets: [github],
+  },
+  (req, res) => detailsHandler(req, res),
+);
