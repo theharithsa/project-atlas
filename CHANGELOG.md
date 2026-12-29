@@ -1,9 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.14.0 · 29 December 2026
 
 - Add an optional [two-hour delivery export](https://github.com/theharithsa/project-atlas/issues/57) to Dynatrace and a private build inspector. Operators can enable public job recovery after access checks. [Setup and limitations](docs/observability.md)
-
 - Follow each repository’s delivery stages in SDLC and inspect public GitHub Actions runs, timings, failures, jobs and steps in Builds. Compare build counts in Insights by project and timeframe. [Delivery views](https://github.com/theharithsa/project-atlas/issues/55)
 
 ## 0.13.0 · 29 December 2026

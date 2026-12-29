@@ -1,12 +1,13 @@
 import { Firestore } from '@google-cloud/firestore';
-import { defineSecret } from 'firebase-functions/params';
 import { onRequest } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { detailRoute, githubClient, inspectRun, scopeFrom, SyncError } from './sync-github.js';
 import { checkpoints, logWriter, runSync } from './sync-export.js';
 
-const github = defineSecret('ATLAS_GITHUB_PAT');
-const dynatrace = defineSecret('ATLAS_DYNATRACE_TOKEN');
+// Bind each secret by name on its function. Global secret parameters would
+// require both credentials even when deploying the public feed in isolation.
+const github = 'ATLAS_GITHUB_PAT';
+const dynatrace = 'ATLAS_DYNATRACE_TOKEN';
 const common = { region: 'us-east1', memory: '512MiB', minInstances: 0, maxInstances: 1 };
 const account = (name) => name + '@' + (process.env.GCLOUD_PROJECT || 'local-preview') + '.iam.gserviceaccount.com';
 let database;
@@ -31,8 +32,8 @@ export const atlasGitHubSync = onSchedule(
       stats = await runSync({
         scheduleTime: event.scheduleTime,
         scope: scopeFrom(process.env),
-        client: githubClient(github.value()),
-        write: logWriter(tenant, dynatrace.value()),
+        client: githubClient(process.env[github]),
+        write: logWriter(tenant, process.env[dynatrace]),
         claim: checkpoints((database ??= new Firestore()), tenant),
       });
     } catch (error) {
@@ -49,7 +50,7 @@ export async function detailsHandler(
   req,
   res,
   env = process.env,
-  clientFactory = () => githubClient(github.value(), { limit: 16, deadline: Date.now() + 35000 }),
+  clientFactory = () => githubClient(process.env[github], { limit: 16, deadline: Date.now() + 35000 }),
 ) {
   res.set('Cache-Control', 'private, no-store').set('X-Content-Type-Options', 'nosniff');
   if (req.method !== 'GET') return res.set('Allow', 'GET').status(405).end();

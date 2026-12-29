@@ -34,3 +34,5 @@ Use [delivery routes](../../functions/delivery.js) inside the existing owner rew
 Keep [operator scope](../../docs/observability.md) independent of dashboard settings. Bind the PAT to the two private functions and the ingest token only to the worker. Public job recovery needs a public board match, a fixed workload-identity path and two visibility checks. Retain the anonymous route and retry response when recovery is unavailable. Never forward raw provider responses.
 
 Test the five streams, repository snapshot, incomplete pages, pending runs, bounded retries and cursor advancement with `node --test tests/sync.test.mjs`. Check that only fully accepted batches advance progress. Keep names and payloads out of checkpoint documents. Separate a successful dry run from tenant verification.
+
+Bind secrets by name on each private function. Firebase resolves codebase-wide secret parameters before applying function filters. Verify a public-only dry run without either secret, plus both private endpoint manifests, before changing bindings.

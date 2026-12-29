@@ -15,3 +15,5 @@ description: Prepare, execute and verify authorized releases and rollback.
 - For overlapping dependency branches, confirm which commits the combined PR contains, then recheck each remaining PR against the latest main. Compare the final merge tree with the candidate and record the application version, previous Hosting version and function revision on the release issue before publishing.
 
 Deploy `functions:project-atlas:atlasPublicFeed` individually for public changes. A codebase-wide deployment can activate the two-hour export. Follow the [operator runbook](../../docs/observability.md#operator-setup) for private IAM, dedicated secrets, checkpoint storage and scheduler activation. Verify the named scheduler and tenant separately. Pause only that job for recovery.
+
+For v0.14.0, compare the live SDLC path with the default-branch profile. Inspect a fixed build window and the same project in Insights. Keep the public release independent of the separately verified log schedule.

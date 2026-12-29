@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -84,6 +85,12 @@ const publicPath = '/v1/public/Ada/demo/jobs/14',
   privatePath = '/v1/repos/Ada/demo/runs/14';
 const tenant = 'abc12345';
 const sleep = async () => {};
+
+test('deploying the public feed requires no codebase-wide secret parameters', () => {
+  const requireFunction = createRequire(new URL('../functions/index.js', import.meta.url));
+  const { declaredParams } = requireFunction('firebase-functions/params');
+  assert.deepEqual(declaredParams.filter((param) => param.type === 'secret'), []);
+});
 
 test('only the scheduled worker binds both secrets and only the public feed has a Hosting rewrite', async () => {
   const { scheduleTrigger, secretEnvironmentVariables, serviceAccountEmail } = atlasGitHubSync.__endpoint;

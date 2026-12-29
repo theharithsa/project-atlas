@@ -34,9 +34,9 @@ Project Atlas gives product owners and maintainers one place to see what each te
 
 While the page is visible it checks boards every minute. Repository milestones and release tags refresh on demand every three minutes. Recent commit activity refreshes hourly on demand. Longer windows load historical years when selected. Completed past years refresh daily. Overview workload counts exclude pull requests, archived entries and parent rollups. Insights counts non-archived issues, including parents, and pull requests separately. Atlas discovers open public boards under the configured users and organizations every ten minutes. It checks for changes to the shared owner settings every five minutes while the dashboard is in use. The dashboard also tracks its own work. [Atlas sprint](https://pipeline.theharithsanotes.com/#sprints?product=theharithsa-5) · [Atlas planning board](https://github.com/users/theharithsa/projects/5) · [Dashboard guide](docs/handbook.md)
 
-## Release v0.13.0
+## Release v0.14.0
 
-[Repository insights](https://pipeline.theharithsanotes.com/#insights) compares issue and pull request trends across public boards. Select a repository on the web or in the ranking, then choose a rolling timeframe or fixed dates to inspect specific work. [Counting rules](docs/handbook.md#compare-repositories) · [Release notes](CHANGELOG.md#0130--29-december-2026) · [Release record](https://github.com/theharithsa/project-atlas/pull/54)
+Follow a repository’s path from idea to production in [SDLC](https://pipeline.theharithsanotes.com/#sdlc). Open [Builds](https://pipeline.theharithsanotes.com/#builds) to inspect workflow results, timing, jobs and steps. Compare build counts across projects in [Insights](https://pipeline.theharithsanotes.com/#insights). The optional [operator functions](docs/observability.md) have a separate activation process. [Release notes](CHANGELOG.md#0140--29-december-2026) · [Release record](https://github.com/theharithsa/project-atlas/pull/56)
 
 ## Run locally
 
