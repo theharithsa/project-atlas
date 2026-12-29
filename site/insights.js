@@ -11,12 +11,16 @@ const pageIndex = (value, length, size) =>
 
 function href(r, changes) {
   const {repo,group,items,batch,window,scope,from,to} = {...Object.fromEntries(r.q), ...changes};
+  if (r.page==='builds' || r.q.get('view')==='builds') {
+    return url(r.page, r.product, {view:r.q.get('view'),repo,workflow:r.q.get('workflow'),branch:r.q.get('branch'),chart:r.q.get('chart'),status:r.q.get('status'),window,
+      ...(window === 'custom' ? {from,to} : {})});
+  }
   return url('insights', r.product, {repo,group,items,batch,window,scope,
     ...(window === 'custom' ? {from,to} : {})});
 }
 export function insightFilters(r) {
   const window = r.q.get('window') || defaultTimeframe;
-  return selectPicker('insight-scope','Measure',measures,r.q.get('scope') || measures[0][0],{caption:true,leading:'filter',kind:'web'})
+  return (r.page==='builds' || r.q.get('view')==='builds' ? '' : selectPicker('insight-scope','Measure',measures,r.q.get('scope') || measures[0][0],{caption:true,leading:'filter',kind:'web'}))
     + `<div class="insight-timeframe">${selectPicker('insight-window','Timeframe',
       [...timeframeOptions,['all','All time'],['custom','Custom']],window,
       {caption:true,leading:'calendar',kind:'timeframe'})}
@@ -53,8 +57,8 @@ export function editInsightDates(r, asOf, apply) {
     const result = customPeriod(from.value,to.value,asOf);
     const invalid = Boolean(result.error);
     preview.classList.toggle('date-error',invalid);
-    preview.textContent = result.error ||
-      `${number(result.days)} ${result.days === 1 ? 'day' : 'days'} · Previous period ${previousLabel(day(from.value),day(to.value))}`;
+    preview.textContent = result.error || (r.page==='builds' || r.q.get('view')==='builds' ? `${number(result.days)} ${result.days===1?'day':'days'} · Run creation time` :
+      `${number(result.days)} ${result.days === 1 ? 'day' : 'days'} · Previous period ${previousLabel(day(from.value),day(to.value))}`);
     form.querySelector('#apply-dates').disabled = invalid;
     return !invalid;
   }

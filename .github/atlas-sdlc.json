@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "stages": [
+    {"key":"ideas","guide":"Open or reuse an issue on the Project Atlas board. Capture the user outcome and a way to check it."},
+    {"key":"plan","guide":"Choose a release milestone, classify the issue and plan a sprint. Confirm source coverage for any new metric."},
+    {"key":"code","guide":"Work on a short-lived branch. Update the relevant service skills, documentation and regression tests."},
+    {"key":"review","guide":"Link the implementing pull request, review the candidate and resolve conversations."},
+    {"key":"ci","guide":"Run the foundation checks on Linux and Windows, including the Python tooling tests and the Node application suite."},
+    {"key":"merge","guide":"Merge to main after checks. Verify that the merged tree matches the reviewed candidate."},
+    {"key":"approve","guide":"Confirm the production release decision and capture the current Hosting version and function revision for recovery."},
+    {"key":"deploy","guide":"Deploy the Project Atlas function first for feed changes. Verify its public responses, then deploy only Atlas Hosting."},
+    {"key":"prod","guide":"Check the public domain, inventory hashes, board data and affected browser journeys. Record runtime evidence on the PR."},
+    {"key":"release","guide":"Publish the versioned GitHub release from the verified revision and close the milestone."}
+  ]
+}

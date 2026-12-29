@@ -1,3 +1,4 @@
+import {deliveryRoute, createDelivery, deliveryMembership} from '../functions/delivery.js';
 import { mime } from './site-files.mjs';
 import {historyRoute, historyPayload} from '../functions/history.js';
 import {developerFromPath, publicDeveloperActivity} from '../functions/activity.js';
@@ -13,6 +14,8 @@ const localSettings = createOwnerSettings(async () =>
   JSON.parse(await readFile(settingsFile, 'utf8')));
 const currentPortfolio = createFeed(() => collectPortfolio(localSettings));
 
+const publicDelivery = createDelivery(deliveryMembership(currentPortfolio));
+
 const site = new URL('../site/', import.meta.url);
 const server = createServer(async (req, res) => {
   const pathname = req.url.split('?')[0];
@@ -23,12 +26,13 @@ const server = createServer(async (req, res) => {
     res.writeHead(405, { Allow: 'GET, HEAD' }).end();
     return;
   }
+  const delivery = deliveryRoute(req.url);
   const history = historyRoute(req.url);
   const owner = ownerFromPath(req.url);
   const developer = developerFromPath(req.url);
   try {
-    if (history || developer || owner || req.url === '/api/v1/portfolio') {
-      const data = history ? await historyPayload(history, publicOwnerFeed) : developer ? {login:developer, activity:await publicDeveloperActivity(developer)} : owner ? await publicOwnerFeed(owner) : await currentPortfolio();
+    if (delivery || history || developer || owner || req.url === '/api/v1/portfolio') {
+      const data = delivery ? await publicDelivery(delivery) : history ? await historyPayload(history, publicOwnerFeed) : developer ? {login:developer, activity:await publicDeveloperActivity(developer)} : owner ? await publicOwnerFeed(owner) : await currentPortfolio();
       res
         .writeHead(200, { 'Content-Type': 'application/json' })
         .end(req.method === 'HEAD' ? undefined : JSON.stringify(data));
@@ -45,11 +49,16 @@ const server = createServer(async (req, res) => {
         .end(req.method === 'HEAD' ? undefined : content);
     }
   } catch (error) {
+    if (delivery && error.retryAfter) {
+      res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store','Retry-After':String(error.retryAfter)})
+        .end('{"error":"delivery_capacity"}');
+      return;
+    }
     if (history && missingOwner(error)) {
       res.writeHead(404, {'Content-Type':'application/json','Cache-Control':'no-store'}).end('{"error":"public_history_unavailable"}');
       return;
     }
-    if (owner && missingOwner(error)) {
+    if ((delivery || owner) && missingOwner(error)) {
       res.writeHead(404, {'Content-Type':'application/json', 'Cache-Control':'no-store'}).end('{"error":"public_owner_unavailable"}');
       return;
     }

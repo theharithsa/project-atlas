@@ -35,7 +35,7 @@ Use [the insight model](../../site/insight-model.js) for board deduplication by 
 
 ## Navigation and first load
 
-Overview, Work, Releases, Insights and Activity are the five main destinations. Sources opens owner settings and feed coverage. In Work, an All products sprint link carries the board key as well as the board-local sprint ID. Preserve that distinction when changing `site/workspace.js` or the sprint inspector. Check two boards with the same native sprint ID, browser Back and a personal share link. On a phone, Back to sprints returns to the list. Under Releases, Planned uses milestones and Published uses the latest public release per linked repository. [Dashboard guide](../../docs/handbook.md)
+Overview, Work, SDLC, Builds, Releases, Insights and Activity are the main destinations. Sources opens owner settings and feed coverage. In Work, an All products sprint link carries the board key as well as the board-local sprint ID. Preserve that distinction when changing `site/workspace.js` or the sprint inspector. Check two boards with the same native sprint ID, browser Back and a personal share link. On a phone, Back to sprints returns to the list. Under Releases, Planned uses milestones and Published uses the latest public release per linked repository. [Dashboard guide](../../docs/handbook.md)
 
 On the first feed request, `site/index.html` supplies the pending survey sheet. In `site/app.js`, `pendingPage()` reuses it while the request is in flight. Delay the response to check that appearance controls work before data arrives, then check the handoff to the real terrain and the retry action on a failed request. [Loading change](https://github.com/theharithsa/project-atlas/pull/28)
 
@@ -46,3 +46,7 @@ The favicon, opening emblem and navigation brand all reference `site/assets/atla
 Keep the [guide](../../site/help.html) and [recovery page](../../site/404.html) usable without JavaScript. Use root-relative assets for nested errors. Exercise missing routes and products separately from empty boards. When sharing, capture the visible inspector’s board, sprint and resolved Open, Closed or All state. Keep mobile list-only links free of hidden selections and test a changed issue count on reopen.
 
 For a maintenance release, verify the deployed shared sprint URL in a fresh browser context. Compare the board, sprint, issue filter and search term before returning to the recipient’s dashboard. Check both fonts after the actual network load.
+
+## Delivery evidence
+
+Use [the delivery loader](../../site/delivery.js) for SDLC, Builds and the Insights project summary. Keep repository selectors and shared links scoped to public board membership. Preserve inclusive India dates and deduplicate by repository and run ID. Use the [build model](../../site/build-model.js) for classification, duration and pass-rate calculations. Keep inferred paths, observed deployments and runtime checks separate. [Verification](../../docs/testing.md#delivery-and-builds)

@@ -46,6 +46,7 @@ export async function fetchSnapshot(path, signal) {
   if (!response.ok) {
     const error = new Error('Public feed unavailable');
     error.status = response.status;
+    error.retryAfter = Number(response.headers?.get('Retry-After')) || 0;
     throw error;
   }
   return response.json();

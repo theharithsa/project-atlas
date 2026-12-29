@@ -4,7 +4,7 @@ export function createFeed(load = collectPortfolio, clock = Date.now) {
   let cached,
     expires = 0,
     pending;
-  return async () => {
+  const get = async () => {
     if (clock() < expires && cached) return cached;
     if (!pending)
       pending = load()
@@ -18,5 +18,9 @@ export function createFeed(load = collectPortfolio, clock = Date.now) {
         });
     return pending;
   };
+  // Secondary views can reuse verified public membership without starting
+  // another owner-wide refresh or extending the original visibility window.
+  get.peek = () => clock() < expires ? cached : null;
+  return get;
 }
 export const currentPortfolio = createFeed();

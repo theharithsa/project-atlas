@@ -1,8 +1,11 @@
+import {deliveryRoute, createDelivery, deliveryMembership} from './delivery.js';
 import {historyRoute, historyPayload} from './history.js';
 import {developerFromPath, publicDeveloperActivity} from './activity.js';
 import { onRequest } from 'firebase-functions/v2/https';
 import { currentPortfolio } from './feed.js';
 import {ownerFromPath, publicOwnerFeed, missingOwner} from './owner-feed.js';
+
+const publicDelivery = createDelivery(deliveryMembership(currentPortfolio));
 
 export const atlasPublicFeed = onRequest(
   {
@@ -15,17 +18,22 @@ export const atlasPublicFeed = onRequest(
   },
   async (req, res) => {
     res.set('X-Content-Type-Options', 'nosniff');
+    const delivery = deliveryRoute(req.path);
     const history = historyRoute(req.path);
     const owner = ownerFromPath(req.path);
     const developer = developerFromPath(req.path);
     if (
-      (!owner && !developer && !history && !['/', '/api/v1/portfolio'].includes(req.path)) ||
+      (!delivery && !owner && !developer && !history && !['/', '/api/v1/portfolio'].includes(req.path)) ||
       Object.keys(req.query).length
     )
       return res.status(404).end();
     if (!['GET', 'HEAD'].includes(req.method))
       return res.set('Allow', 'GET, HEAD').status(405).end();
     try {
+      if (delivery) {
+        const result = await publicDelivery(delivery);
+        return res.set('Cache-Control','no-store').json(result);
+      }
       if (history) {
         const result = await historyPayload(history, publicOwnerFeed);
         const summary = result.lifetime || result.activity;
@@ -54,8 +62,10 @@ export const atlasPublicFeed = onRequest(
         )
         .json(data);
     } catch (error) {
+      if (delivery && error.retryAfter) return res.status(503).set('Cache-Control','no-store')
+        .set('Retry-After',String(error.retryAfter)).json({error:'delivery_capacity'});
       if (history && missingOwner(error)) return res.status(404).set('Cache-Control','no-store').json({error:'public_history_unavailable'});
-      if (owner && missingOwner(error))
+      if ((delivery || owner) && missingOwner(error))
         return res.status(404).set('Cache-Control', 'no-store').json({error: 'public_owner_unavailable'});
       return res
         .status(503)

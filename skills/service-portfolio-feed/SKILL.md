@@ -24,3 +24,7 @@ Run the install under the configured Node 22 runtime, then `npm audit --prefix f
 After an SDK deployment, verify the active function revision separately from the Hosting release. Compare the anonymous portfolio and typed owner endpoints on the custom domain. Check the public issue state against GitHub and record source coverage before closing the release issue.
 
 For [repository insights](../../docs/handbook.md#compare-repositories), extract `createdAt` and `closedAt` from verified public issue and PR events. GitHub’s `issueCreatedAt` and `issueClosedAt` are also used for PRs. Check the native Created and Closed fallback fields. Never substitute project membership, edit or snapshot times. Keep open closures null. Count merged PRs by their closure date and state, without any per-item requests. [Portfolio contract](../../docs/api.md)
+
+## Delivery evidence
+
+Use [delivery routes](../../functions/delivery.js) inside the existing owner rewrite. Validate public repository membership before serving cached results. Keep explicit empty searches separate from parser failures. Project allowlisted branch, deployment, run and job data only. Treat repository profiles as plain-text guidance. Preserve batch, response, time and concurrency limits. [Verification](../../docs/testing.md#delivery-and-builds)

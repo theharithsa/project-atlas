@@ -35,3 +35,5 @@ The separate React DOM proposal could not install against the previous React. [P
 The [v0.12.1 release record](https://github.com/theharithsa/project-atlas/issues/51) covers the combined branches. The locked Node 22 build stages 26 files. Check the next scheduled React and Astryx updates for paired versions and review the new dependency checks before accepting them.
 
 [Repository insights](https://github.com/theharithsa/project-atlas/issues/53) adds two browser modules and a stylesheet to the allowlist. Verify all three URLs in preview and compare them to the staged files before publishing. Confirm the icon sprite check still exercises both new symbols.
+
+[Delivery views](https://github.com/theharithsa/project-atlas/issues/55) · Check the delivery modules in preview and the staged output. Verify SDLC and Builds icons, invalid owner requests, and that the repository profile and contract JSON cannot be downloaded from Hosting. [Walkthrough](../../docs/testing.md#delivery-and-builds)

@@ -63,3 +63,13 @@ In desktop and narrow browser layouts, wait for both local fonts, inspect the he
 `npm test` builds a clean Hosting directory. Tests add unreviewed and stale files to a temporary site and check that neither reaches the staged output. Removing a required file must stop staging. The integrated check also validates metadata, local fragments, service skill descriptions and GitHub event handling.
 
 In desktop and phone layouts, choose a product, inspect a completed sprint in My portfolio and copy the view. Reopen it and check the board, sprint, issue state and search. Check Work, closed history, Releases and Activity. A missing `#overview?product=removed` or unknown view should offer recovery. Follow the footer links, switch off scripts and open the guide from the home page. Request a nested unknown path and verify 404 with working root-relative links. Repeat on the public domain with real GitHub responses after deployment.
+
+## Delivery and builds
+
+Run `node --test tests/delivery.test.mjs` after the web build. Verify the [API contract](api.md#public-delivery-evidence) against a public board. Test a repository outside the board, a malformed range and a rejected method. Confirm that adding a workflow, changing a branch or losing a deployment status never supplies a production success by itself.
+
+In desktop and narrow mobile layouts, open SDLC on a repository with pre-production, a mobile repository and a repository without reported production. Use the stage links with the keyboard. Compare open work, workflows and environments with GitHub. Check the [profile](../.github/atlas-sdlc.json) ordering and the fallback when that file is absent.
+
+Open Insights → Builds by project and select a project. Compare the timeframe with Builds. Load older pages and reconcile unique run IDs, outcomes and durations against GitHub for one fixed India-time week. Check explicit zero results, unknown timing, failures, cancellations, the branch filter and Runtime. Expand a job and a step, open a personal link in a new session and verify that dates, branch, chart, outcome and workflow survive. Try an unavailable repository and confirm recovery.
+
+For release, deploy the owner routes before the web assets. Recheck the membership guard, partial results, the configured profile and the job links on the custom domain. Restore the prior Hosting version and matching feed source if the contract fails.

@@ -1,6 +1,6 @@
 import {ownerLists} from './portfolio.js';
 
-const pages = new Set(['overview','sprints','backlog','history','roadmap','activity','insights','sources']);
+const pages = new Set(['overview','sprints','backlog','history','roadmap','sdlc','builds','activity','insights','sources']);
 const filters = ['product','board','sprint','show','period','scope','status','when','kind','view','offset','weeks','window','activity','developer','range','metric','month'];
 const insightFilters = ['repo','group','items','batch','from','to'];
 const activityFilters = ['activity','developer','range','metric','month'];
@@ -60,7 +60,9 @@ export function decodeView(hash) {
 export function viewLink(address, settings, route, issueView) {
   const owners = ownerLists(settings.users.join(','), settings.organizations.join(','));
   const params = new URLSearchParams();
-  const allowed = route.page === 'insights' ? [...filters,...insightFilters] : filters;
+  const allowed = route.page === 'insights' ? [...filters,...insightFilters]
+    : route.page === 'builds' ? [...filters,'repo','workflow','branch','chart','batch','from','to']
+    : route.page === 'sdlc' ? [...filters,'repo','stage'] : filters;
   for (const key of allowed) {
     const value = key === 'product' ? (route.q.get('product') || route.product) : route.q.get(key);
     if (value && !(key === 'product' && value === 'all')) params.set(key,value);

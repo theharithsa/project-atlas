@@ -1,3 +1,4 @@
+import {buildSummary, deliveryRoot, deliveryChange, hydrateDelivery, stopDelivery} from './delivery.js';
 import {controls} from './generated/controls.js';
 import {playAtlasIntro, enterWorkspacePage} from './atlas-motion.js';
 import {terrainPanel, mountTerrain} from './terrain.js';
@@ -142,7 +143,9 @@ function header(products, timeframe) {
     backlog: 'Backlog',
     roadmap: r.q.get('view') === 'published' ? 'Published releases' : 'Planned releases',
     history: 'Closed issues',
-    insights: 'Repository insights',
+    sdlc: 'SDLC',
+    builds: 'Builds',
+    insights: buildSummary(r) ? 'Build insights' : 'Repository insights',
     activity: 'Activity',
     sources: 'Data sources',
   }[r.page];
@@ -154,14 +157,16 @@ function header(products, timeframe) {
     backlog: 'Open work, planning commitments and native board status.',
     roadmap: r.q.get('view') === 'published' ? 'The latest published GitHub release from each linked repository.' : 'Release targets and planning milestones from the linked repositories.',
     history: 'Closed issues on the selected boards, newest first. Dates are shown in India time.',
-    insights: `${repoLabel} across ${inventory.boards} public ${inventory.boards === 1 ? 'board' : 'boards'}. Each issue and pull request counts once.`,
+    sdlc: 'Trace a repository from idea to production. Select a stage to inspect the work behind it.',
+    builds: 'Build outcomes, runtime and job details for the selected repositories.',
+    insights: buildSummary(r) ? 'Compare project build volume, outcomes and time spent on failed runs.' : `${repoLabel} across ${inventory.boards} public ${inventory.boards === 1 ? 'board' : 'boards'}. Each issue and pull request counts once.`,
     activity: 'Explore public GitHub contributions and commit history.',
     sources: 'Live coverage, refresh times and GitHub source links.',
   }[r.page];
   document.title = title + ' · Project Atlas';
   const periodPicker = timeframe ? selectPicker('overview-window','Timeframe',timeframeOptions,timeframe.key,
     {leading:'calendar',caption:true,kind:'timeframe'}) : '';
-  const actions = r.page === 'insights' ? insightFilters(r) : periodPicker;
+  const actions = ['insights','builds'].includes(r.page) ? insightFilters(r) : periodPicker;
   if (r.page === 'sprints') return '';
   if (r.page !== 'overview' || product)
     return `<header class="page-title"><div><span class="terminal-line route-command" aria-hidden="true"><span class="prompt">$</span>atlas ${e(r.page)}</span><h1>${e(title)}</h1><p>${e(subtitle)}</p></div>${actions ? '<div class="view-actions">' + actions + '</div>' : ''}</header>`;
@@ -180,7 +185,7 @@ function render(updating = false) {
   const priorRanks = r?.page === 'insights' ? main.querySelector('.rank-list') : null;
   const rankScroll = priorRanks?.scrollTop;
   const issueView = updating ? saveIssueView() : null;
-  const focused = updating || document.activeElement?.closest('#personal-owners,.coding-panel,.atlas-picker,.insights') ? document.activeElement : null;
+  const focused = updating || document.activeElement?.closest('#personal-owners,.coding-panel,.atlas-picker,.insights,.delivery') ? document.activeElement : null;
   const focusId = focused?.id;
   const developerDraft = focusId === 'developer-login' ? focused.value : null;
   const selectedRange = ['issue-search','personal-users','personal-orgs','developer-login'].includes(focusId) ? [focused.selectionStart, focused.selectionEnd] : null;
@@ -201,7 +206,9 @@ function render(updating = false) {
        <p>We couldn’t match this link to a public view in this portfolio.</p>
        <p><a class="text-link" href="${e(url('overview'))}">Open overview</a> · <a class="text-link" href="${e(url('sources'))}">Check sources</a></p></section>`
     : {
-    insights: () => insights(data, products, r),
+    sdlc: () => deliveryRoot,
+    builds: () => deliveryRoot,
+    insights: () => buildSummary(r) ? deliveryRoot : insights(data, products, r),
     overview: () => overview(data,products,r,timeframe),
     activity: () => codingPanel(data,products,r,preferences.mode === 'personal' ? preferences.users : (data.sourceSettings?.users || [])),
     sprints: () => sprintPage(data, products, r),
@@ -225,6 +232,7 @@ function render(updating = false) {
   restoreIssueView(issueView || history.state?.issueView || linkedIssueFilter(r.q));
   paintIssues();
   hydrateActivity(data, r, selectedDay);
+  hydrateDelivery(data,products,r);
   terrain = mountTerrain(main.querySelector('.terrain'),products,timeframe?.key,terrain);
   updateSync();
   if (focused) {
@@ -326,6 +334,10 @@ document.addEventListener('submit', ev => {
   }
 });
 document.addEventListener('change', (ev) => {
+  if (['flow-repo','build-repo','build-workflow','build-status','build-branch','build-chart'].includes(ev.target.id)) {
+    setView(deliveryChange(r,ev.target.id,ev.target.value));
+    return;
+  }
   if (ev.target.id === 'portfolio-mode') changePortfolio({...savedPreferences, mode:ev.target.value});
   if (ev.target.id === 'activity-range') setView(activityHref(r,{range:ev.target.value,month:null}));
   if (ev.target.id === 'activity-metric') setView(activityHref(r,{metric:ev.target.value}));
@@ -388,6 +400,11 @@ window.addEventListener('hashchange', () => {
     previous.q.get('sprint') !== next.q.get('sprint') ||
     previous.q.get('board') !== next.q.get('board');
   render();
+  if (!move && r.page==='sdlc' && previous.q.get('stage')!==r.q.get('stage') && r.q.has('stage') && window.matchMedia('(max-width:970px)').matches) {
+    const inspector=main.querySelector('.stage-inspector');
+    inspector?.focus({preventScroll:true});
+    inspector?.scrollIntoView({block:'nearest'});
+  }
   if (move) {
     window.scrollTo(0, 0);
     const detail = window.matchMedia('(max-width: 760px)').matches && next.q.has('sprint') ? main.querySelector('#sprint-detail-title') : null;
@@ -398,6 +415,7 @@ window.addEventListener('hashchange', () => {
 });
 function pendingPage(error) {
   terrain = null;
+  stopDelivery();
   setRouteWindow(null);
   workspaceHeader(null);
   const personal = preferences.mode === 'personal';
@@ -412,6 +430,12 @@ function pendingPage(error) {
   if (!error) main.prepend(pendingFeed);
 }
 function issueRoute() {
+  const flowRepo=main.querySelector('#flow-repo');
+  if (r.page==='sdlc' && flowRepo) {
+    const q=new URLSearchParams(r.q);
+    q.set('repo',flowRepo.value);
+    return {...r,q};
+  }
   const detail = main.querySelector('.sprint-inspector');
   return withSprintSelection(r, detail?.getClientRects().length ? detail.dataset : null);
 }
@@ -480,6 +504,7 @@ async function refresh() {
     lastContent = signature;
     failed = false;
     if (changed || !hadData) render(hadData);
+    else if (document.getElementById('delivery') && !main.querySelector('#delivery[aria-busy=true],.run-row[open]')) render(true);
     else hydrateActivity(data,r);
   } catch (error) {
     if (activeRequest !== request) return;
