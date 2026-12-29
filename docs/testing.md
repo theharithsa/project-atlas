@@ -40,7 +40,7 @@ Exercise System, Light and Dark before the feed resolves, after reload and on ea
 
 In Light, check the white canvas during loading, on the dashboard and in the share dialog. Open product, timeframe, work and activity filters with a keyboard. Verify that the selected text sits between the leading icon and caret, including at 375px width. Try a long board title and confirm its full text in the menu. Check issue search, owner inputs, developer username and the read-only share link for visible focus and matching heights with nearby buttons.
 
-For workspace navigation, open Work from Overview after choosing a timeframe. Inspect sprints with the same native ID on two different boards, switch products and use Back. Verify that the product scope, sprint state, search and issue page return to their previous values. On a narrow viewport open a row, return to its list, then open a personal sprint link in another browsing context. On Releases compare Planned milestones with the latest published tag for each selected repository, including missing dates and empty results.
+For workspace navigation, open Work from Overview after choosing a timeframe. Inspect sprints with the same native ID on two different boards, switch products and use Back. Verify that the product scope, sprint state, search and issue page return to their previous values. On a narrow viewport open a row, return to its list, then open a personal sprint link in another browsing context. On Releases compare Upcoming milestones with both published release types for each selected repository, including missing dates and empty results.
 
 ## Repository insights
 
@@ -83,3 +83,5 @@ For an approved activation, follow the [operator checks](observability.md#verifi
 Check the private checkpoint prefix, a denied unrelated key, concurrent and stale writes, platform and classic authorization schemes, and the source event field. Confirm that a synthetic transport probe cannot count as a GitHub delivery.
 
 Run `node --test tests/releases-api.test.mjs tests/delivery.test.mjs` after changing the [release API](release-discovery.md). Confirm draft exclusion, exact repository URLs, separate classes, conditional reads, incomplete pages, quota exhaustion, denied membership and zero-open, undated milestones.
+
+Run `node --test tests/releases.test.mjs` for classification, repository identity, explicit and ambiguous milestone matches, cadence, filters, safe notes, missing sources and shared links. Follow the [release walkthrough](handbook.md#follow-a-release) in a local preview. Compare the public Statify, FinBuddy and SalesDrone boards with GitHub, then use controlled fixtures for mixed classes and deeper histories. Test a phone viewport, keyboard disclosures, reduced motion, both themes, expired data, retry and narrow filters. Exact counts can change while testing.

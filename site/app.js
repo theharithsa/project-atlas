@@ -10,6 +10,7 @@ import { icon, e, external, url, productMark, selectPicker, setRoutePrefix, setR
 import {editInsightDates, insights, insightChange, insightFilters, stepTrend} from './insights.js';
 import { overview } from './overview.js';
 import {primaryNavigation, sectionNavigation, changeProduct} from './workspace.js';
+import { hydrateReleases } from './releases.js';
 import { backlogPage, sprintPage, roadmapPage, historyPage, paintIssues, searchIssues, pageIssues, saveIssueView, restoreIssueView } from './work.js';
 const main = document.getElementById('content'),
   pendingFeed = main.firstElementChild,
@@ -122,7 +123,7 @@ function sourcePage(products) {
       .map((n) => {
         const x = data.repositories[n];
         if (!x) return `<div class="repo-row">${icon('repo', 16)}<span>${e(n)}</span><span>Temporarily unavailable</span></div>`;
-        return `<div class="repo-row">${icon('repo', 16)}<span>${external(x.url, e(n))}</span><span>${x.published ? external(x.published.url, e(x.published.tagName) + ' ' + icon('external', 12)) : 'No latest release reported'}</span></div>`;
+        return `<div class="repo-row">${icon('repo', 16)}<span>${external(x.url, e(n))}</span><span>${[x.published && external(x.published.url, 'Stable ' + e(x.published.tagName)), x.latestPreRelease && external(x.latestPreRelease.url, 'Pre-release ' + e(x.latestPreRelease.tagName))].filter(Boolean).join(' · ') || (x.releases ? 'No releases' : 'Releases unavailable')}</span></div>`;
       })
       .join('')}</section><section class="panel definitions"><h2>How the numbers work</h2><dl>
     <dt>Current sprint</dt><dd>The latest board check date in India falls between the native iteration’s first and last day, inclusive. GitHub’s Sprint and Iteration fields are supported. An empty current sprint stays visible.</dd>
@@ -130,7 +131,7 @@ function sourcePage(products) {
     <dt>Issue history</dt><dd>History includes closed issues with or without a sprint, including parent issues. An issue on multiple selected boards appears once. The displayed date comes from GitHub.</dd>
     <dt>Coding streak</dt><dd>Projects counts commits on the public default branches represented by the selected boards. Developer searches GitHub for commits attributed to the chosen username across indexed public default branches. Commit streaks use the committed date in India time and include merges. Developer shows GitHub profile contributions for the selected dates and the account’s lifetime. In Activity, choose up to five years and open a month for its calendar. Hatched days have incomplete coverage. A ≥ value is a confirmed minimum.</dd>
     <dt>Unscheduled backlog</dt><dd>Open work with a Backlog or Todo status, or missing status, and no sprint or delivery milestone. Triage and dependency maintenance are intake buckets. Milestone-only work and the native board backlog are available from Backlog.</dd>
-    <dt>Planned releases</dt><dd>Versioned milestones supply dates and scope. Other named planning milestones and undated targets have their own filters. Publication evidence comes from GitHub Releases. A closed issue or full progress bar only establishes issue closure.</dd></dl></section>`;
+    <dt>Release targets</dt><dd>Versioned milestones supply dates and scope. Other named planning milestones and undated targets have their own filters. Publication evidence comes from GitHub Releases. A closed issue or full progress bar only establishes issue closure.</dd></dl></section>`;
 }
 function header(products, timeframe) {
   const product = r.product === 'all' ? null : products[0];
@@ -141,7 +142,7 @@ function header(products, timeframe) {
     overview: product ? product.label : 'Delivery overview',
     sprints: 'Sprints',
     backlog: 'Backlog',
-    roadmap: r.q.get('view') === 'published' ? 'Published releases' : 'Planned releases',
+    roadmap: r.q.get('view') === 'published' ? 'Published releases' : r.q.get('view') === 'history' ? 'Release history' : 'Upcoming releases',
     history: 'Closed issues',
     sdlc: 'SDLC',
     builds: 'Builds',
@@ -155,7 +156,7 @@ function header(products, timeframe) {
       : `${inventory.boards} product ${inventory.boards === 1 ? 'board' : 'boards'} across ${repoLabel}`,
     sprints: 'Work assigned to GitHub sprint and iteration windows.',
     backlog: 'Open work, planning commitments and native board status.',
-    roadmap: r.q.get('view') === 'published' ? 'The latest published GitHub release from each linked repository.' : 'Release targets and planning milestones from the linked repositories.',
+    roadmap: r.q.get('view') === 'published' ? 'Stable and pre-release versions by repository. Stages reflect publisher evidence.' : r.q.get('view') === 'history' ? 'Explore each publication, its notes, linked work and changes since the previous version.' : 'Track target dates, completed work and milestones awaiting a GitHub release.',
     history: 'Closed issues on the selected boards, newest first. Dates are shown in India time.',
     sdlc: 'Trace a repository from idea to production. Select a stage to inspect the work behind it.',
     builds: 'Build outcomes, runtime and job details for the selected repositories.',
@@ -182,10 +183,12 @@ function header(products, timeframe) {
     </div>${terrainPanel()}<div class="hero-actions"><div class="hero-filters">${periodPicker}</div><div class="hero-links">${cta}</div></div></header>`;
 }
 function render(updating = false) {
+  const filtersOpen = main.querySelector('#rl-toggle')?.getAttribute('aria-expanded') === 'true';
+  const releaseDetails = updating ? [...main.querySelectorAll('.rl details[open]')].map(el=>el.id) : [];
   const priorRanks = r?.page === 'insights' ? main.querySelector('.rank-list') : null;
   const rankScroll = priorRanks?.scrollTop;
   const issueView = updating ? saveIssueView() : null;
-  const focused = updating || document.activeElement?.closest('#personal-owners,.coding-panel,.atlas-picker,.insights,.delivery') ? document.activeElement : null;
+  const focused = updating || document.activeElement?.closest('#personal-owners,.coding-panel,.atlas-picker,.insights,.delivery,.rl') ? document.activeElement : null;
   const focusId = focused?.id;
   const developerDraft = focusId === 'developer-login' ? focused.value : null;
   const selectedRange = ['issue-search','personal-users','personal-orgs','developer-login'].includes(focusId) ? [focused.selectionStart, focused.selectionEnd] : null;
@@ -233,6 +236,8 @@ function render(updating = false) {
   paintIssues();
   hydrateActivity(data, r, selectedDay);
   hydrateDelivery(data,products,r);
+  hydrateReleases(data,products,r,render,releaseDetails);
+  if (filtersOpen) main.querySelector('#rl-toggle')?.setAttribute('aria-expanded','true');
   terrain = mountTerrain(main.querySelector('.terrain'),products,timeframe?.key,terrain);
   updateSync();
   if (focused) {
@@ -334,6 +339,14 @@ document.addEventListener('submit', ev => {
   }
 });
 document.addEventListener('change', (ev) => {
+  if (ev.target.closest('.rl-filters')) {
+    const filters = Object.fromEntries(r.q);
+    delete filters.product;
+    delete filters.batch;
+    filters[ev.target.id.slice(3)] = ev.target.value;
+    setView(url('roadmap',r.product,filters));
+    return;
+  }
   if (['flow-repo','build-repo','build-workflow','build-status','build-branch','build-chart'].includes(ev.target.id)) {
     setView(deliveryChange(r,ev.target.id,ev.target.value));
     return;
@@ -396,6 +409,7 @@ window.addEventListener('hashchange', () => {
     !previous ||
     previous.unavailable !== next.unavailable ||
     previous.page !== next.page ||
+    (next.page === 'roadmap' && previous.q.get('view') !== next.q.get('view')) ||
     previous.product !== next.product ||
     previous.q.get('sprint') !== next.q.get('sprint') ||
     previous.q.get('board') !== next.q.get('board');
@@ -500,6 +514,12 @@ async function refresh() {
     const {capturedAt, ...rest} = payload;
     const signature = JSON.stringify({...rest, repositories:Object.fromEntries(Object.entries(rest.repositories).map(([name, {capturedAt:checked, ...repo}]) => [name, repo]))});
     const changed = signature !== lastContent, hadData = Boolean(data);
+    // Retain loaded history within this repository snapshot. Drop it on source refresh.
+    if (data) for (const [name,repo] of Object.entries(payload.repositories)) {
+      const prior = data.repositories[name];
+      if (repo.capturedAt && repo.capturedAt === prior?.capturedAt && prior.releases?.some(row=>row.page>1))
+        payload.repositories[name] = prior;
+    }
     data = prepare(payload);
     lastContent = signature;
     failed = false;

@@ -1,6 +1,7 @@
 import { day, iso, fmt, span, monday, phase, sprintStats, targets, shortSprint, deliveryMetrics, upcomingTarget } from './model.js';
 import {sprintHref} from './workspace.js';
 import { icon, e, external, url, productMark, dot, empty, progress } from './ui.js';
+import { releaseOverview } from './releases.js';
 function calendar(data, products, route) {
   const preferred = window.matchMedia('(max-width:580px)').matches ? 4 : 6;
   const weeks = route.page === 'roadmap' && route.q.get('weeks') === '12' ? 12 : preferred;
@@ -123,12 +124,12 @@ function overview(data, products, route, timeframe) {
       sprintLink],
     ['calendar','blue','Needs a sprint',delivery.needsSprint,'Open issues with only a milestone',
       url('backlog',route.product,{scope:'milestone'})],
-    ['flag','amber','Undated releases',delivery.undated,'Version milestones with open work',
+    ['flag','amber','Undated releases',delivery.undated,'Open version milestones without dates',
       url('roadmap',route.product,{kind:'releases',when:'undated'})],
   ];
   return `<div class="overview-priorities">${currentSprintsCard(products,route,timeframe)}${upcomingCard(delivery.upcoming,route,timeframe)}</div>
     <section class="metrics" aria-label="Delivery metrics">${metrics.map(([ic,c,label,n,help,href]) =>
     `<a href="${e(href)}" class="metric tone-${c}"><span class="metric-heading"><span class="metric-icon tone-${c}">${icon(ic,17)}</span>${e(label)}<span class="metric-jump">${icon('arrow',14)}</span></span><b>${n}</b><small>${e(help)}</small></a>`).join('')}</section>
-    ${calendar(data,products,route)}${productTable(data,products,timeframe,route)}${distribution(products,route)}`;
+    ${releaseOverview(data,products,route,timeframe)}${calendar(data,products,route)}${productTable(data,products,timeframe,route)}${distribution(products,route)}`;
 }
 export { overview, calendar };

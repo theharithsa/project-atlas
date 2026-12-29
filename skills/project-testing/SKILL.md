@@ -13,3 +13,5 @@ description: Select and run meaningful project and service tests.
 For #57, exercise replacement of an expected repository by a new one, explicit storage denial versus a missing object, expired inspection checks, changed visibility, cross-owner denial and restricted projection rejection. Compare the [live operator checks](../../docs/observability.md#coverage-and-deployment-checks) with the test results.
 
 Recheck [release API coverage](../../docs/testing.md) with stable, pre-release and draft fixtures, identity drift, 304 reuse, cooldown and malformed data. Compare the public projection with a signed-out repository view.
+
+Run `node --test tests/releases.test.mjs` and follow the [release guide](../../docs/handbook.md#follow-a-release) for each release UI change. Exercise a shared repository, a pre-release-only board, unknown stages, missing dates, empty versus unavailable pages, linked notes and narrow layouts. Record live and synthetic results separately.

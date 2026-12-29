@@ -12,6 +12,17 @@ The [delivery route](api.md#public-delivery-evidence) checks board membership be
 
 The 60-second board and 180-second repository caches remain in place. Anonymous REST quota is shared with other operations. An unchanged signed-out first-page index can reuse the previous REST response for up to one hour. This saves calls on routine refreshes. Edits to older entries may take up to that hour to surface. A changed or unrecognized index causes conditional REST validation. Requests coalesce per page. At most ten release reads run per instance. The release cache retains at most 64 pages and 20 MB of serialized projections. Rate-limit responses honor reset and retry headers and reserve eight REST requests. Failed reads report limited coverage. A visibility denial drops the repository cache from release discovery. Public data previously downloaded by a visitor cannot be recalled.
 
+## Local check
+
+Start the [local preview](../README.md) on port 4179. Read the public directory first, then use an owner and public repository from that response. Replace the example identifiers if the selection changes.
+
+```sh
+curl -fsS http://127.0.0.1:4179/api/v1/portfolio
+curl -fsS http://127.0.0.1:4179/api/v1/owners/users/theharithsa/delivery/theharithsa/project-atlas/releases/1
+```
+
+The second response includes `repo`, `page`, `releases`, `next` and `partial`. A successful empty page contains `releases: []`. A missing or inaccessible membership returns 404. On 503, honor the retry header and check coverage again later.
+
 ## Optional App Launchpad convention
 
 Place one JSON comment in the published GitHub release notes, authored by the release workflow or maintainer after verifying the actual delivery stage. A release pipeline can adopt this independently of its build tool. No changes to historic notes are necessary.
@@ -38,3 +49,11 @@ Private access is **not enabled**. The scheduled delivery export and IAM-only in
 A future private deployment requires its own authenticated origin, service identity, rate budgets and storage. Authenticate the user server-side with a secure HTTP-only session. Use a narrowly scoped GitHub App installation for repository access. Intersect current user and installation permissions with approved inventory on every read, including cache hits. Keep installation tokens and refresh secrets in the server's secret store. Revoke or expire sessions on permission changes. Fail closed if verification fails. Return identical missing responses for inaccessible and unknown resources.
 
 Use a separate cache keyed by tenant, user, repository ID and permission generation. Mark responses `private, no-store`, disable shared CDN caching and service-worker persistence, and prohibit public-link serialization. Audit authorization outcomes with bounded reason codes. Before enabling access, test account switching, revoked membership, transfers, cache poisoning, mixed-visibility boards, logs, exports, direct links and public/private origin isolation.
+
+## Dashboard reconciliation
+
+[The release model](../site/release-model.js) groups verified board repositories case-insensitively. It sorts by publication time and retains same-platform comparisons per repository. The explicit milestone number takes priority. Otherwise a unique matching version token in that repository is required. A leading `v` is optional. Pre-release suffixes and build metadata remain significant. An ambiguous match stays unresolved. The UI labels gaps only when the corresponding source has complete coverage.
+
+Explicit platform metadata takes precedence. For older records the model checks repository name tokens and title prefixes before the version or description separator, then a consistent platform hint across that repository. Conflicting or missing hints default to Others. This heuristic never assigns a stage. Notes render as escaped text with basic emphasis and GitHub links. Atlas lists completed issues from selected board records, omits issues closed as not planned, and includes PRs linked in a matching milestone or canonical same-repository note links. Missing board items can limit coverage. A GitHub comparison spans tags and cannot establish store rollout.
+
+The [release workspace](../site/releases.js) requests notes when a disclosure opens. It keeps at most eight validated page responses in memory for three minutes. Older summary pages belong to the current repository snapshot and are discarded when the source capture changes. A shared hash carries filters and display size, never the notes or an authorization decision. [User guide](handbook.md#follow-a-release)

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Discover [published releases and pre-releases](https://github.com/theharithsa/project-atlas/issues/61) with paged history and explicit delivery evidence.
+- Review [upcoming milestones, latest versions and release notes](https://github.com/theharithsa/project-atlas/issues/62) on desktop or mobile. Find missing milestone or publication matches without changing GitHub.
+- Compare [release activity](https://github.com/theharithsa/project-atlas/issues/63) by timeframe and platform while keeping each repository’s versions independent. [Candidate notes](docs/release-notes-0.15.0.md)
+
 ## 0.14.0 · 29 December 2026
 
 - Add an optional [two-hour delivery export](https://github.com/theharithsa/project-atlas/issues/57) to Dynatrace and a private build inspector. Operators can enable public job recovery after access checks. [Setup and limitations](docs/observability.md)

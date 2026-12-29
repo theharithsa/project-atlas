@@ -233,7 +233,11 @@
         "site/builds.js",
         "site/build-model.js",
         "site/delivery.js",
-        "site/delivery.css"
+        "site/delivery.css",
+        "site/overview.js",
+        "site/release-model.js",
+        "site/releases.js",
+        "site/releases.css"
       ],
       "owner": "theharithsa",
       "status": "active",

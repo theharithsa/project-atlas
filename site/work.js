@@ -1,3 +1,4 @@
+import { releasePage } from './releases.js';
 import {
   compare,
   fmt,
@@ -10,11 +11,9 @@ import {
   issueRows,
   closedIssues,
   recentlyClosed,
-  targets,
   deliveryTimeframe,
   timeframeOptions,
   sprintOverlaps,
-  upcomingTarget,
   portfolioInventory,
 } from './model.js';
 import { icon, e, external, url, productMark, dot, githubStatus, empty, tabs, progress, selectPicker } from './ui.js';
@@ -256,61 +255,10 @@ function publishedPage(data, products) {
     (notes.length ? `<p class="filter-note">${e(notes.join(' '))}</p>` : '');
 }
 function roadmapPage(data, products, r) {
-  if (r.q.get('view') === 'published') return publishedPage(data,products);
-  const which = ['releases', 'plans', 'all'].includes(r.q.get('kind')) ? r.q.get('kind') : 'releases';
-  const when = ['upcoming', 'dated', 'undated', 'all'].includes(r.q.get('when'))
-    ? r.q.get('when')
-    : 'all';
-  const timeframe = deliveryTimeframe(data.asOf,r.q.get('window'));
-  const all = targets(data,products);
-  // An undated version with no outstanding items may be historical. Keep it available in the full inventory.
-  const m = all
-    .filter(
-      (x) =>
-        which === 'all' ||
-        (which === 'plans'
-          ? !x.version && !x.housekeeping && (x.open || x.due)
-          : x.version && (x.open || x.due)),
-    )
-    .filter(
-      (x) =>
-        when === 'all' ||
-        (when === 'upcoming' ? upcomingTarget(x,data.asOf,timeframe) : when === 'dated' ? Boolean(x.due) : !x.due),
-    );
-  const options = [
-    ['releases', 'Release targets'],
-    ['plans', 'Planning milestones'],
-    ['all', 'All open milestones'],
-  ];
-  const years = new Map();
-  for (const t of m) {
-    const key = t.due ? fmt(t.due, { year: 'numeric', month: 'long' }) : 'No target date';
-    if (!years.has(key)) years.set(key, []);
-    years.get(key).push(t);
-  }
-  const list = [...years]
-    .map(
-      ([label, entries]) =>
-        `<section class="milestone-group"><h3>${e(label)}</h3><div class="panel">${entries
-          .map((t) => {
-            const p = t.products[0],
-              sum = t.closed + t.open;
-            return `<article class="milestone-row tone-${p.color}"><div class="due-badge">${t.due ? `<small>${e(fmt(t.due, { month: 'short' }))}</small><b>${e(fmt(t.due, { day: '2-digit' }))}</b>` : icon('calendar', 19)}</div><div class="milestone-name"><strong>${external(t.url, e(t.name) + ' ' + icon('external', 13))}</strong><small>${dot(p)}${e(p.label)} · ${e(t.repo)}</small></div><div class="milestone-progress"><span>${t.closed}/${sum} items closed</span>${progress(t.closed, sum)}</div><span class="target-kind">${t.due && t.due < data.asOf ? 'Past target' : t.version ? 'Version target' : t.housekeeping ? 'Tracking' : 'Planning'}</span></article>`;
-          })
-          .join('')}</div></section>`,
-    )
-    .join('');
-  const dates = [
-    ['all','Any date'], ['upcoming',timeframe ? 'Next ' + timeframe.label : 'Upcoming dates'],
-    ['dated','Dated'], ['undated','Undated'],
-  ];
-  const picker = selectPicker('date-filter','Filter milestone dates',dates,when,{leading:'filter'});
-  const fromTo = when === 'upcoming' && timeframe ? 'Targets ' + span(data.asOf,timeframe.releaseThrough,true) + '. ' : '';
-  return `<div class="roadmap-controls">${tabs(
-    'Milestone kind',
-    options.map(([key,label]) => [key,label,url('roadmap',r.product,{kind:key,when,window:timeframe?.key})]),
-    which,
-  )}${picker}</div>
-    <p class="filter-note">${e(fromTo)}${which === 'releases' ? 'Versioned GitHub milestones with a target date or outstanding work. Dates are release targets.' : which === 'plans' ? 'Delivery outcomes and queues from open repository milestones.' : 'All open GitHub milestones, including triage, maintenance and milestones with zero outstanding items.'} Progress counts issues and pull requests.</p>${list || empty('No matching milestones', 'Choose another date filter or view all open milestones.')}${calendar(data,products,r)}`;
+  // A cached feed created before the history endpoint still carries one stable tag.
+  if (r.q.get('view') === 'published' && Object.values(data.repositories).some(row=>row?.published) && !Object.values(data.repositories).some(row=>row && 'releases' in row))
+    return publishedPage(data,products);
+  const upcoming = !['published','history'].includes(r.q.get('view'));
+  return releasePage(data, products, r) + (upcoming && typeof window!=='undefined' ? calendar(data,products,r) : '');
 }
 export { backlogPage, sprintPage, roadmapPage, paintIssues, searchIssues, pageIssues };
