@@ -52,11 +52,19 @@ The header counts currently discovered open public boards and unique linked repo
 
 Open **Insights** with **All products** or choose a single product. The repository web and ranking show work on those public boards by everyone who contributed. They exclude archived items. A parent issue counts as one issue. An item listed on several boards counts once. Work outside the selected boards is absent.
 
-- Each spoke represents one repository. Blue circles show issue counts and orange diamonds show pull request counts. The web uses a square root scale so smaller repositories remain visible. The outside ring shows the largest individual count in the group. The bars use a linear scale and rank repositories by the sum of both counts.
-- Use **Web and ranking** to switch between all items, open items, and **Closed issues & merged PRs**. The last option includes issues closed without a planned fix and excludes PRs closed without merging. On a phone, match the spoke number to the ranking. Groups show up to 20 repositories at a time. With fewer than three, **Work mix** shows the split directly.
-- Select a spoke, ranking row or repository in the menu. **View breakdown** takes you to all issue and PR states for that repository. Clear the selection to see totals across all groups. Use **Filter GitHub items** to isolate a state, then follow a title to the original item.
-- **Issue closures** uses the Overview timeframe or 30 days by default. Choose 7–365 days and focus a bar for its date range in India time. Only this chart uses dates. It omits undated closures and reports their count. The public board feed has no PR merge dates.
-- In **My portfolio**, **Share view** carries the repository, chart filter, closure timeframe and item filters. A missing repository offers a return to all repositories.
+Use **Measure** and **Timeframe** for the trend, repository web, ranking, breakdowns and GitHub items. Insights inherits the Overview window or starts with 30 days. The choices run from 7 days through 365 days, plus **All time** for all dated activity on these boards.
+
+| Measure | Which items count? | What do the rings show? |
+| --- | --- | --- |
+| Closed & merged | Issues closed in the window, including closures without a planned fix, and merged PRs with a closure date in the window. PRs closed without merging are excluded. | Elapsed time from opening to closure or merge. |
+| Opened | All issues and PRs created during the window, even if they later closed. | Current state, including unmerged closures. |
+| Still open | Items created during the window that remain open at the latest check. | Age in India calendar days. |
+
+Hover or tap the trend, or focus it and use the arrow keys, Home and End. Blue circles represent issues. Orange diamonds represent PRs. The signed numbers compare totals with the preceding period of equal length. The current day is partial. Comparisons are hidden for All time and incomplete coverage. Buckets use India time, including the first and last dates. Each item contributes at most one event per measure. Reopen history is unavailable. Missing dates are reported and excluded.
+
+Each spoke represents a repository. The web uses a square root scale so smaller repositories remain visible. The outside ring shows the largest individual count in the group. The ranking uses linear bars and sorts by the sum of both counts. On a phone, match the spoke number to the ranking. Groups show up to 20 repositories at a time. With fewer than three, **Work mix** shows the split directly.
+
+Select a spoke, ranking row or repository in the menu, then use **Trend** or **Breakdown** to inspect it. The web and ranking stay visible for comparison. Clear the selection to see totals across all groups. Filter GitHub items by state, then follow a title to the original item. In **My portfolio**, **Share view** carries the repository, measure, timeframe and item filters.
 
 ## Explore coding streaks
 

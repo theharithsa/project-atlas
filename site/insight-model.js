@@ -1,14 +1,20 @@
-import {compare, day, iso, portfolioInventory, recentlyClosed} from './model.js';
+import {compare, day, defaultTimeframe, deliveryTimeframe, iso, portfolioInventory} from './model.js';
+
+const DAY = 86400000;
+const IST = 330 * 60000;
+const indiaDay = instant => Math.floor((Date.parse(instant) + IST) / DAY);
+export const measures = [
+  ['closed','Closed & merged'], ['opened','Opened'], ['open','Still open'],
+];
 
 export function workCounts(items) {
-  const issues = items.filter(item => item.kind === 'Issue');
-  const pulls = items.filter(item => item.kind === 'PullRequest');
-  return {issues:issues.length, pulls:pulls.length, total:items.length};
+  const issues = items.filter(item => item.kind === 'Issue').length;
+  return {issues, pulls:items.length - issues, total:items.length};
 }
 
-// Board membership is many-to-many. Within a repository, GitHub assigns
-// the same number to an item on every board, regardless of owner casing.
-export function repositoryRows(products, scope) {
+// Board membership is many-to-many. The same item has the same number on
+// every board, even when the spelling of the repository differs in case.
+function uniqueRows(products) {
   const rows = new Map(portfolioInventory(products).repositories.map(repo =>
     [repo.toLowerCase(), {repo, unique:new Map()}]));
   for (const board of products) {
@@ -21,14 +27,60 @@ export function repositoryRows(products, scope) {
       if (!prior || (item.closedAt || '') > (prior.closedAt || '')) row.unique.set(key, item);
     }
   }
-  return [...rows.values()].map(({repo,unique}) => {
-    const items = [...unique.values()];
-    let shown = items;
-    if (scope === 'open') shown = items.filter(i => i.state === 'OPEN');
-    if (scope === 'closed') shown = items.filter(i =>
-      i.kind === 'Issue' ? i.state === 'CLOSED' : i.state === 'MERGED');
-    return {repo, items, ...workCounts(shown)};
-  }).sort((a,b) => b.total - a.total || compare(a.repo,b.repo));
+  return rows;
+}
+
+export function insightData(products, asOf, scope, window) {
+  const measure = measures.find(([key]) => key === scope)?.[0] || measures[0][0];
+  const all = window === 'all';
+  const range = deliveryTimeframe(asOf,window) || deliveryTimeframe(asOf,defaultTimeframe);
+  const end = day(asOf);
+  let start = all ? end : day(range.from);
+  const rows = [];
+  for (const {repo,unique} of uniqueRows(products).values()) {
+    const items = [], previous = [];
+    let missing = 0;
+    for (const item of unique.values()) {
+      if (measure === 'open' && item.state !== 'OPEN') continue;
+      if (measure === 'closed' && item.state !== (item.kind === 'Issue' ? 'CLOSED' : 'MERGED')) continue;
+      const instant = measure === 'closed' ? item.closedAt : item.createdAt;
+      const date = indiaDay(instant);
+      if (!Number.isFinite(date)) { missing++; continue; }
+      if (date > end) continue;
+      if (all) start = Math.min(start,date);
+      if (date >= start) items.push({...item,date,instant});
+      else if (date >= start - range.days) previous.push(item);
+    }
+    rows.push({repo,items,previous,missing,...workCounts(items)});
+  }
+  rows.sort((a,b) => b.total - a.total || compare(a.repo,b.repo));
+  rows.forEach((row,index) => row.rank = index+1);
+  return {rows, measure, start, end, all, missing:rows.reduce((n,row) => n+row.missing,0)};
+}
+
+// Group longer periods on calendar boundaries, clipping the first and last
+// bins to the inclusive selection. Short ranges have one point per day.
+export function trendSeries(items, start, end) {
+  const days = end - start + 1;
+  const unit = days <= 31 ? 'Daily' : days <= 100 ? 'Weekly' : days <= 1096 ? 'Monthly' : 'Yearly';
+  const bins = [];
+  let index = 0;
+  const ordered = [...items].sort((a,b) => a.date-b.date);
+  for (let first=start; first<=end;) {
+    const date = new Date(first * DAY);
+    let next = first+1;
+    if (unit === 'Weekly') next = first + 7 - (date.getUTCDay()+6)%7;
+    if (unit === 'Monthly') next = Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,1)/DAY;
+    if (unit === 'Yearly') next = Date.UTC(date.getUTCFullYear()+1,0,1)/DAY;
+    const bin = {from:iso(first), through:iso(Math.min(end,next-1)), issues:0,pulls:0};
+    while (index < ordered.length && ordered[index].date < next) {
+      const item = ordered[index++];
+      bin[item.kind === 'Issue' ? 'issues' : 'pulls']++;
+    }
+    bins.push(bin);
+    first = next;
+  }
+  return {bins,unit};
 }
 
 export function outcomes(items, kind) {
@@ -47,20 +99,15 @@ export function outcomes(items, kind) {
   }));
 }
 
-export function closureSeries(items, timeframe) {
-  const rows = items.filter(i => i.kind === 'Issue' && i.state === 'CLOSED').map(i => ({i}));
-  const dated = recentlyClosed(rows, timeframe.through, timeframe.days);
-  const missing = rows.filter(({i}) => !Number.isFinite(Date.parse(i.closedAt))).length;
-  const step = Math.ceil(timeframe.days / 10);
-  const start = day(timeframe.from);
-  const bins = [];
-  for (let index = 0; index < timeframe.days; index += step) {
-    bins.push({from:iso(start + index), through:iso(start + Math.min(index + step, timeframe.days) - 1), count:0});
+export function elapsedGroups(items, kind, measure, end) {
+  const groups = [measure === 'open' ? 'Opened today' : 'Under 1 day','1–6 days','7+ days','Undated'].map((label,index) =>
+    ({label,count:0,state:['FAST','MEDIUM','SLOW','OTHER'][index]}));
+  for (const item of items) {
+    if (item.kind !== kind) continue;
+    const days = measure === 'closed' ? (Date.parse(item.closedAt)-Date.parse(item.createdAt))/DAY
+      : end-item.date;
+    const index = !Number.isFinite(days) || days < 0 ? 3 : days < 1 ? 0 : days < 7 ? 1 : 2;
+    groups[index].count++;
   }
-  const midnight = Date.parse(timeframe.from + 'T00:00:00+05:30');
-  for (const {i} of dated) {
-    const offset = Math.floor((Date.parse(i.closedAt) - midnight) / 86400000);
-    bins[Math.floor(offset / step)].count++;
-  }
-  return {bins, missing, total:dated.length, step};
+  return groups.filter((group,index) => index < 3 || group.count);
 }

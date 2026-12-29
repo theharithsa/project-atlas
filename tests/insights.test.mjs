@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {samplePortfolio} from './fixtures/portfolio.mjs';
-import {closureSeries, outcomes, repositoryRows} from '../site/insight-model.js';
+import {elapsedGroups, insightData, outcomes, trendSeries} from '../site/insight-model.js';
 import {insights, insightChange} from '../site/insights.js';
 import {deliveryTimeframe, timeframeOptions} from '../site/model.js';
 import {decodeView, resolveRoute, viewLink} from '../site/sharing.js';
@@ -9,6 +9,10 @@ import {changeProduct, primaryNavigation} from '../site/workspace.js';
 
 function fixture() {
   const data = samplePortfolio();
+  for (const board of data.projects) for (const item of board.items) {
+    item.createdAt = '2026-11-09T08:00:00Z';
+    if (item.state==='CLOSED') item.closedAt = '2026-11-17T08:00:00Z';
+  }
   const [a,b] = data.projects;
   const base = a.items[0];
   base.rollup = true;
@@ -29,50 +33,80 @@ function render(data, query = '') {
 
 test('one repository per slug, one issue or PR across boards, parents included and archives excluded', () => {
   const data = fixture();
-  const rows = repositoryRows(data.projects);
+  const {rows} = insightData(data.projects,data.asOf,'opened');
   assert.equal(rows.length,3);
   assert.deepEqual(rows.map(r => [r.issues,r.pulls,r.total]),[[6,3,9],[6,0,6],[6,0,6]]);
   assert.equal(rows[0].items[0].closedAt,'2026-11-18T13:00:00Z');
-  assert.equal(repositoryRows([data.projects[1]]).find(r => r.pulls).total,2);
+  assert.equal(insightData([data.projects[1]],data.asOf,'opened').rows.find(r => r.pulls).total,2);
   const counts = outcomes(rows[0].items,'PullRequest');
   assert.deepEqual(counts.map(s => [s.state,s.count]),[['OPEN',1],['MERGED',1],['CLOSED',1]]);
 });
 
-test('closed issues and merged PRs filter excludes closed unmerged PRs and keeps full outcomes', () => {
+test('delivery and opened scopes isolate merged and unmerged PRs', () => {
   const data = fixture();
-  const [row] = repositoryRows(data.projects,'closed');
-  assert.deepEqual([row.issues,row.pulls,row.items.length],[1,1,9]);
-  const [open] = repositoryRows(data.projects,'open');
+  const [row] = insightData(data.projects,data.asOf,'closed').rows;
+  assert.deepEqual([row.issues,row.pulls,row.items.length],[1,1,2]);
+  const [open] = insightData(data.projects,data.asOf,'open').rows;
   assert.deepEqual([open.issues,open.pulls],[5,1]);
-  const html = render(data,'scope=closed&repo=atlas-example%2Ffield-notes&items=PullRequest-CLOSED');
+  const html = render(data,'scope=closed');
   assert.match(html,/3 issues<\/span>\s*<span class="pull-key">1 PR/);
-  assert.match(html,/Closed unmerged/);
-  assert.match(html,/href="https:\/\/github.com\/atlas-example\/field-notes\/pull\/12"/);
-  assert.doesNotMatch(html,/href="https:\/\/github.com\/atlas-example\/field-notes\/pull\/11"/);
+  assert.doesNotMatch(html,/Closed unmerged/);
+  const opened = render(data,'scope=opened&repo=atlas-example%2Ffield-notes&items=PullRequest-CLOSED');
+  assert.match(opened,/Closed unmerged/);
+  assert.match(opened,/href="https:\/\/github.com\/atlas-example\/field-notes\/pull\/12"/);
+  assert.doesNotMatch(opened,/href="https:\/\/github.com\/atlas-example\/field-notes\/pull\/11"/);
 });
 
-test('closure series uses India dates, distinguishes missing dates and excludes PRs', () => {
-  const row = {kind:'Issue',state:'CLOSED'};
-  const items = ['2026-11-11T18:29:59Z','2026-11-11T18:30:00Z','2026-11-18T18:29:59Z',
-    '2026-11-18T18:30:00Z',null].map(closedAt => ({...row,closedAt}));
-  items.push({...items[1],kind:'PullRequest'},{...items[2],state:'OPEN'});
-  const range = deliveryTimeframe('2026-11-18','7d');
-  const result = closureSeries(items,range);
-  assert.deepEqual(result.bins.map(b => b.count),[1,0,0,0,0,0,1]);
+test('issue and PR series clip to IST, include empty dates and compare the preceding equal window', () => {
+  const {projects,asOf} = fixture();
+  const board = projects[0], row = board.items[0];
+  board.items = ['2026-11-11T18:29:59Z','2026-11-11T18:30:00Z','2026-11-18T18:29:59Z',
+    '2026-11-18T18:30:00Z',null].map((closedAt,number) => ({...row,closedAt,number:number+1}));
+  board.items.push({...board.items[1],kind:'PullRequest',state:'MERGED',number:6});
+  const result = insightData([board],asOf,'closed','7d');
+  const {bins} = trendSeries(result.rows[0].items,result.start,result.end);
+  assert.deepEqual(bins.map(b => b.issues),[1,0,0,0,0,0,1]);
+  assert.deepEqual(bins.map(b => b.pulls),[1,0,0,0,0,0,0]);
   assert.equal(result.missing,1);
-  assert.equal(result.total,2);
+  assert.equal(result.rows[0].previous.length,1);
   for (const [key] of timeframeOptions) {
-    const period = deliveryTimeframe('2026-11-18',key);
-    const {bins,total} = closureSeries(items,period);
-    assert.equal(bins[0].from,period.from);
-    assert.equal(bins.at(-1).through,period.through);
-    assert.equal(bins.reduce((n,bin) => n + bin.count,0),total);
+    const period = deliveryTimeframe(asOf,key);
+    const model = insightData([board],asOf,'closed',key);
+    const series = trendSeries(model.rows[0].items,model.start,model.end);
+    assert.equal(series.bins[0].from,period.from);
+    assert.equal(series.bins.at(-1).through,period.through);
+    assert.equal(series.bins.reduce((n,bin) => n + bin.issues + bin.pulls,0),model.rows[0].total);
   }
+});
+
+test('all charts use the chosen date field and timeframe, including old creations with recent closures', () => {
+  const {projects,asOf} = fixture();
+  const opened = insightData(projects,asOf,'opened','7d');
+  assert.ok(opened.rows.every(row=>row.total===0));
+  const current = insightData(projects,asOf,'closed','7d');
+  assert.deepEqual(current.rows.map(row=>row.total),[2,1,1]);
+  assert.deepEqual(elapsedGroups(current.rows[0].items,'PullRequest','closed',current.end).map(g=>g.count),[0,0,1]);
+  const all = insightData(projects,asOf,'opened','all');
+  assert.equal(all.rows[0].total,9);
+  assert.ok(all.rows.every(row=>row.previous.length===0));
+  const html = render({projects,asOf},'window=7d&scope=opened');
+  assert.match(html,/No matching work/);
+  assert.match(html,/No matching items/);
+  assert.doesNotMatch(html,/class="web-axis"/);
+  assert.match(render({projects,asOf},'window=30d&scope=opened'),/class="web-axis"/);
+});
+
+test('undated events never turn into delivery or a fabricated previous comparison', () => {
+  const data = samplePortfolio();
+  const html = render(data);
+  assert.match(html,/3 undated items excluded/);
+  assert.doesNotMatch(html,/trend-delta/);
+  assert.match(html,/No matching items/);
 });
 
 test('repository web has exact accessible counts, recoverable missing repos and no invented axes', () => {
   const data = fixture();
-  const full = render(data);
+  const full = render(data,'scope=opened');
   assert.equal(full.match(/class="web-axis"/g).length,3);
   assert.match(full,/Inspect atlas-example\/field-notes, 6 issues, 3 pull requests/i);
   assert.match(render(data,'repo=other%2Funknown'),/Repository unavailable/);
@@ -85,7 +119,7 @@ test('repository web has exact accessible counts, recoverable missing repos and 
 });
 
 test('large portfolios keep all repositories reachable and selected links reveal the right group', () => {
-  const data = samplePortfolio();
+  const data = fixture();
   data.projects[0].repos.push(...Array.from({length:20},(_,i) => 'test/extra-'+i));
   const first = render(data);
   assert.equal(first.match(/class="web-axis"/g).length,20);
@@ -113,8 +147,8 @@ test('repository selection and filters survive sharing but clear on product chan
 });
 
 test('rendered GitHub names are escaped and untrusted links are inert', () => {
-  const data = samplePortfolio();
-  const row = data.projects[0].items[0];
+  const data = fixture();
+  const row = data.projects[2].items[0];
   row.title = '<script>bad()</script>';
   row.url = 'https://elsewhere.example/incorrect';
   data.projects[0].repos.push('demo/<img>');

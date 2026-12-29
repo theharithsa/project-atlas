@@ -31,7 +31,7 @@ Check JetBrains Mono on the sprint search, the selected dropdown value and the s
 
 ## Repository insights
 
-Use [the insight model](../../site/insight-model.js) for board deduplication by repository, item type and number. Preserve parent issues, omit archived items and distinguish merged PRs from closed unmerged PRs. Keep the web and ranking filter separate from the all-state breakdown. Apply the India-time window only to dated issue closures. Use [the chart renderer](../../site/insights.js) with the existing escaped UI helpers. Verify keyboard and numbered mobile spokes, large portfolios, the one and two repository fallback and personal link recovery. [Counting rules](../../docs/handbook.md#compare-repositories)
+Use [the insight model](../../site/insight-model.js) for board deduplication by repository, item type and number. Preserve parent issues, omit archived items and distinguish merged PRs from closed unmerged PRs. Filter once by event and the inclusive India-time window before building the trend, web, ranking, breakdown and item list. Use closure dates for closed issues and merged PRs, creation dates for Opened and Still open. Compare the immediately preceding equal-length window only with complete date coverage. Use [the chart renderer](../../site/insights.js) with the existing escaped UI helpers. Verify keyboard and numbered mobile spokes, large portfolios, the one and two repository fallback and personal link recovery. [Counting rules](../../docs/handbook.md#compare-repositories)
 
 ## Navigation and first load
 

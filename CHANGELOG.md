@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Compare issues and pull requests on a repository web and ranked bars in **Insights**. Inspect all outcomes, dated issue closures and source items, then share the selection in My portfolio. [Repository insights](https://github.com/theharithsa/project-atlas/issues/53)
+- Compare issue and PR trends with the previous period in **Insights**. One timeframe controls the repository web, ranking, breakdowns and source items. Share the selected view in My portfolio. [Repository insights](https://github.com/theharithsa/project-atlas/issues/53)
 
 ## 0.12.1 · 19 December 2026
 

@@ -6,7 +6,7 @@ import {decodeView, viewLink, linkedIssueFilter, resolveRoute, withSprintSelecti
 import {fetchSnapshot, maxPersonalOwners, ownerLists, personalPortfolio, preferencesKey, readPreferences, writePreferences} from './portfolio.js';
 import { prepare, portfolioInventory, timeframeOptions, defaultTimeframe, deliveryTimeframe } from './model.js';
 import { icon, e, external, url, productMark, selectPicker, setRoutePrefix, setRouteWindow } from './ui.js';
-import {insights, insightChange, webFilter} from './insights.js';
+import {insights, insightChange, insightFilters, stepTrend} from './insights.js';
 import { overview } from './overview.js';
 import {primaryNavigation, sectionNavigation, changeProduct} from './workspace.js';
 import { backlogPage, sprintPage, roadmapPage, historyPage, paintIssues, searchIssues, pageIssues, saveIssueView, restoreIssueView } from './work.js';
@@ -161,7 +161,7 @@ function header(products, timeframe) {
   document.title = title + ' · Project Atlas';
   const periodPicker = timeframe ? selectPicker('overview-window','Timeframe',timeframeOptions,timeframe.key,
     {leading:'calendar',caption:true,kind:'timeframe'}) : '';
-  const actions = r.page === 'insights' ? webFilter(r,repositories) : periodPicker;
+  const actions = r.page === 'insights' ? insightFilters(r) : periodPicker;
   if (r.page === 'sprints') return '';
   if (r.page !== 'overview' || product)
     return `<header class="page-title"><div><span class="terminal-line route-command" aria-hidden="true"><span class="prompt">$</span>atlas ${e(r.page)}</span><h1>${e(title)}</h1><p>${e(subtitle)}</p></div>${actions ? '<div class="view-actions">' + actions + '</div>' : ''}</header>`;
@@ -273,8 +273,8 @@ document.addEventListener('click', (event) => {
     pageIssues(Number(btn.dataset.pager));
     rememberIssueSearch();
   }
-  if (btn?.id === 'inspect-repo') {
-    const heading = document.getElementById('insight-detail');
+  if (btn?.id === 'inspect-repo' || btn?.id === 'inspect-trend') {
+    const heading = document.getElementById(btn.id === 'inspect-trend' ? 'trend-heading' : 'insight-detail');
     heading.focus({preventScroll:true});
     heading.scrollIntoView({block:'start'});
   }
@@ -285,6 +285,7 @@ document.addEventListener('click', (event) => {
   }
 });
 document.addEventListener('keydown', event => {
+  if (event.target.classList.contains('trend-point')) stepTrend(event);
   if (event.target.hasAttribute('data-activity-day')) stepActivityDay(event);
 });
 document.addEventListener('input', (ev) => {
@@ -327,7 +328,7 @@ document.addEventListener('change', (ev) => {
   if (ev.target.id === 'portfolio-mode') changePortfolio({...savedPreferences, mode:ev.target.value});
   if (ev.target.id === 'activity-range') setView(activityHref(r,{range:ev.target.value,month:null}));
   if (ev.target.id === 'activity-metric') setView(activityHref(r,{metric:ev.target.value}));
-  if (ev.target.id === 'insight-repo' || ev.target.id === 'insight-items' || ev.target.id === 'insight-scope')
+  if (ev.target.id === 'insight-repo' || ev.target.id === 'insight-items' || ev.target.id === 'insight-scope' || ev.target.id === 'insight-window')
     setView(insightChange(r, ev.target.id, ev.target.value));
   if (ev.target.id === 'product-select') {
     setView(changeProduct(r,ev.target.value));
@@ -342,7 +343,7 @@ document.addEventListener('change', (ev) => {
     keep.status = ev.target.value;
     setView(url('backlog', r.product, keep));
   }
-  if (ev.target.id === 'overview-window' || ev.target.id === 'history-window' || ev.target.id === 'insight-window') {
+  if (ev.target.id === 'overview-window' || ev.target.id === 'history-window') {
     const filters = Object.fromEntries(r.q);
     delete filters.product;
     delete filters.find;
