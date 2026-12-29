@@ -46,6 +46,8 @@ Use the named Hosting site and codebase because this Firebase project also hosts
 
 For frontend-only releases, target the named Hosting site with `firebase deploy --project the-harithsa-notes-94 --only hosting:the-harithsa-notes-pipeline`. Hosting builds the pinned Astryx assets before uploading. Verify the compiled assets and the runtime feed independently. The opening runs while the feed loads, dismisses on first input and honors the browser’s reduced-motion setting.
 
+For changes that add public item dates, deploy the Functions codebase first. Check the shared and single-owner responses for timestamps on public issues and PRs before deploying Hosting. Compare the same fixed dates, measure and repository in the public trend and GitHub items. [Insights walkthrough](testing.md#repository-insights)
+
 ## Recover
 
 For a bad frontend release, restore the previous version of the dedicated Atlas site from Firebase Hosting release history. For a collector or schema regression, redeploy the known-good function source and locked dependencies from its tag. If the response contract changed, restore a compatible frontend and function together. Recheck the feed, the release roadmap and local-file denial. The app has no persisted customer records to migrate.

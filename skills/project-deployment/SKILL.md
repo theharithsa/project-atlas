@@ -11,4 +11,5 @@ description: Prepare, execute and verify authorized releases and rollback.
 - Record source/deployment/runtime states separately. [Evidence](../../.agents/skills/app-launchpad/references/evidence.md).
 
 - For Atlas, rebuild the [Hosting inventory](../../scripts/site-files.mjs) from a clean, checked revision. Follow the [named deployment targets](../../docs/delivery.md). Verify the Hosting version, function revision, matching public assets, recovery status and anonymous feed independently.
+- When Insights needs new feed fields, publish and check the named function before the site. Confirm the same public item's event dates in shared and owner feeds. After the site goes live, compare a fixed range on the custom domain with those events. Restore Hosting first if reverting both services.
 - For overlapping dependency branches, confirm which commits the combined PR contains, then recheck each remaining PR against the latest main. Compare the final merge tree with the candidate and record the application version, previous Hosting version and function revision on the release issue before publishing.

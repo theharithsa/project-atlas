@@ -6,6 +6,10 @@ GitHub generated this repository from App Launchpad template version `1.14.2`, c
 
 Adopt future template changes selectively through an issue-linked PR. Compare the current and proposed upstream commits, preserve the product’s services and settings, and update the recorded template revision after validation.
 
+## v0.13.0 repository insights
+
+[Repository insights](https://github.com/theharithsa/project-atlas/pull/54) adds a dashboard destination, fixed dates and item-level trends. The [schema 1 feed](api.md) adds nullable public creation and PR closure dates. Existing shared links and owner settings require no migration. Release the updated feed before Hosting so the new charts receive event dates.
+
 ## v0.12.1 maintenance release
 
 The [release record](https://github.com/theharithsa/project-atlas/issues/51) tracks the merged source, checks and production revisions. The root package and lockfile carry the application version. The [public feed](api.md) remains at schema 1. The reviewed template revision is unchanged.

@@ -2,7 +2,7 @@
 
 Project Atlas gives product owners and maintainers one place to see what each team has scheduled, which issues still need a plan, what has closed, and which releases have a target date. It reads public GitHub Projects and links each result back to its source. Anyone can use the shared dashboard or build a personal portfolio of public GitHub accounts in their browser, without signing in.
 
-**[Open Project Atlas](https://pipeline.theharithsanotes.com/)** · [Help, privacy and reporting](https://pipeline.theharithsanotes.com/help.html) · [Current sprints](https://pipeline.theharithsanotes.com/#sprints) · [Backlog](https://pipeline.theharithsanotes.com/#backlog) · [Issue history](https://pipeline.theharithsanotes.com/#history) · [Release roadmap](https://pipeline.theharithsanotes.com/#roadmap) · [Repository insights](docs/handbook.md#compare-repositories) · [Activity](https://pipeline.theharithsanotes.com/#activity)
+**[Open Project Atlas](https://pipeline.theharithsanotes.com/)** · [Help, privacy and reporting](https://pipeline.theharithsanotes.com/help.html) · [Current sprints](https://pipeline.theharithsanotes.com/#sprints) · [Backlog](https://pipeline.theharithsanotes.com/#backlog) · [Issue history](https://pipeline.theharithsanotes.com/#history) · [Release roadmap](https://pipeline.theharithsanotes.com/#roadmap) · [Repository insights](https://pipeline.theharithsanotes.com/#insights) · [Activity](https://pipeline.theharithsanotes.com/#activity)
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/images/overview-light.jpg">
@@ -31,9 +31,9 @@ Project Atlas gives product owners and maintainers one place to see what each te
 
 While the page is visible it checks boards every minute. Repository milestones and release tags refresh on demand every three minutes. Recent commit activity refreshes hourly on demand. Longer windows load historical years when selected. Completed past years refresh daily. Overview workload counts exclude pull requests, archived entries and parent rollups. Insights counts non-archived issues, including parents, and pull requests separately. Atlas discovers open public boards under the configured users and organizations every ten minutes. It checks for changes to the shared owner settings every five minutes while the dashboard is in use. The dashboard also tracks its own work. [Atlas sprint](https://pipeline.theharithsanotes.com/#sprints?product=theharithsa-5) · [Atlas planning board](https://github.com/users/theharithsa/projects/5) · [Dashboard guide](docs/handbook.md)
 
-## Release v0.12.1
+## Release v0.13.0
 
-This maintenance release updates the dashboard controls, local fonts and Firebase Functions SDK. Existing portfolio links, saved settings and public API routes keep working without migration. [Release notes](CHANGELOG.md#0121--19-december-2026) · [Verification record](https://github.com/theharithsa/project-atlas/issues/51)
+[Repository insights](https://pipeline.theharithsanotes.com/#insights) compares issue and pull request trends across public boards. Select a repository on the web or in the ranking, then choose a rolling timeframe or fixed dates to inspect specific work. [Counting rules](docs/handbook.md#compare-repositories) · [Release notes](CHANGELOG.md#0130--29-december-2026) · [Release record](https://github.com/theharithsa/project-atlas/pull/54)
 
 ## Run locally
 
