@@ -6,6 +6,7 @@ import {decodeView, viewLink, linkedIssueFilter, resolveRoute, withSprintSelecti
 import {fetchSnapshot, maxPersonalOwners, ownerLists, personalPortfolio, preferencesKey, readPreferences, writePreferences} from './portfolio.js';
 import { prepare, portfolioInventory, timeframeOptions, defaultTimeframe, deliveryTimeframe } from './model.js';
 import { icon, e, external, url, productMark, selectPicker, setRoutePrefix, setRouteWindow } from './ui.js';
+import {insights, insightChange, webFilter} from './insights.js';
 import { overview } from './overview.js';
 import {primaryNavigation, sectionNavigation, changeProduct} from './workspace.js';
 import { backlogPage, sprintPage, roadmapPage, historyPage, paintIssues, searchIssues, pageIssues, saveIssueView, restoreIssueView } from './work.js';
@@ -141,6 +142,7 @@ function header(products, timeframe) {
     backlog: 'Backlog',
     roadmap: r.q.get('view') === 'published' ? 'Published releases' : 'Planned releases',
     history: 'Closed issues',
+    insights: 'Repository insights',
     activity: 'Activity',
     sources: 'Data sources',
   }[r.page];
@@ -152,13 +154,14 @@ function header(products, timeframe) {
     backlog: 'Open work, planning commitments and native board status.',
     roadmap: r.q.get('view') === 'published' ? 'The latest published GitHub release from each linked repository.' : 'Release targets and planning milestones from the linked repositories.',
     history: 'Closed issues on the selected boards, newest first. Dates are shown in India time.',
+    insights: `${repoLabel} across ${inventory.boards} public ${inventory.boards === 1 ? 'board' : 'boards'}. Each issue and pull request counts once.`,
     activity: 'Explore public GitHub contributions and commit history.',
     sources: 'Live coverage, refresh times and GitHub source links.',
   }[r.page];
   document.title = title + ' · Project Atlas';
   const periodPicker = timeframe ? selectPicker('overview-window','Timeframe',timeframeOptions,timeframe.key,
     {leading:'calendar',caption:true,kind:'timeframe'}) : '';
-  const actions = periodPicker;
+  const actions = r.page === 'insights' ? webFilter(r,repositories) : periodPicker;
   if (r.page === 'sprints') return '';
   if (r.page !== 'overview' || product)
     return `<header class="page-title"><div><span class="terminal-line route-command" aria-hidden="true"><span class="prompt">$</span>atlas ${e(r.page)}</span><h1>${e(title)}</h1><p>${e(subtitle)}</p></div>${actions ? '<div class="view-actions">' + actions + '</div>' : ''}</header>`;
@@ -174,8 +177,10 @@ function header(products, timeframe) {
     </div>${terrainPanel()}<div class="hero-actions"><div class="hero-filters">${periodPicker}</div><div class="hero-links">${cta}</div></div></header>`;
 }
 function render(updating = false) {
+  const priorRanks = r?.page === 'insights' ? main.querySelector('.rank-list') : null;
+  const rankScroll = priorRanks?.scrollTop;
   const issueView = updating ? saveIssueView() : null;
-  const focused = updating || document.activeElement?.closest('#personal-owners,.coding-panel,.atlas-picker') ? document.activeElement : null;
+  const focused = updating || document.activeElement?.closest('#personal-owners,.coding-panel,.atlas-picker,.insights') ? document.activeElement : null;
   const focusId = focused?.id;
   const developerDraft = focusId === 'developer-login' ? focused.value : null;
   const selectedRange = ['issue-search','personal-users','personal-orgs','developer-login'].includes(focusId) ? [focused.selectionStart, focused.selectionEnd] : null;
@@ -196,6 +201,7 @@ function render(updating = false) {
        <p>We couldn’t match this link to a public view in this portfolio.</p>
        <p><a class="text-link" href="${e(url('overview'))}">Open overview</a> · <a class="text-link" href="${e(url('sources'))}">Check sources</a></p></section>`
     : {
+    insights: () => insights(data, products, r),
     overview: () => overview(data,products,r,timeframe),
     activity: () => codingPanel(data,products,r,preferences.mode === 'personal' ? preferences.users : (data.sourceSettings?.users || [])),
     sprints: () => sprintPage(data, products, r),
@@ -206,6 +212,16 @@ function render(updating = false) {
   }[r.page]();
   const banner = linked ? '<div class="linked-notice"><span>Viewing a linked portfolio</span><button type="button" data-leave-link>Return to my dashboard</button></div>' : '';
   main.innerHTML = banner + (r.unavailable ? '' : sectionNavigation(r) + header(products,timeframe)) + content;
+  const ranks = main.querySelector('.rank-list');
+  if (ranks) {
+    if (priorRanks?.dataset.group === ranks.dataset.group)
+      ranks.scrollTop = rankScroll;
+    const active = ranks.querySelector('[aria-current]');
+    if (active && (!updating || !priorRanks)) {
+      const offset = active.getBoundingClientRect().top - ranks.getBoundingClientRect().top;
+      if (offset < 0 || offset + active.offsetHeight > ranks.clientHeight) ranks.scrollTop += offset;
+    }
+  }
   restoreIssueView(issueView || history.state?.issueView || linkedIssueFilter(r.q));
   paintIssues();
   hydrateActivity(data, r, selectedDay);
@@ -257,6 +273,11 @@ document.addEventListener('click', (event) => {
     pageIssues(Number(btn.dataset.pager));
     rememberIssueSearch();
   }
+  if (btn?.id === 'inspect-repo') {
+    const heading = document.getElementById('insight-detail');
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'start'});
+  }
   if (btn?.hasAttribute('data-activity-day')) selectActivityDay(btn);
   if (event.target.closest('a.skip')) {
     event.preventDefault();
@@ -306,6 +327,8 @@ document.addEventListener('change', (ev) => {
   if (ev.target.id === 'portfolio-mode') changePortfolio({...savedPreferences, mode:ev.target.value});
   if (ev.target.id === 'activity-range') setView(activityHref(r,{range:ev.target.value,month:null}));
   if (ev.target.id === 'activity-metric') setView(activityHref(r,{metric:ev.target.value}));
+  if (ev.target.id === 'insight-repo' || ev.target.id === 'insight-items' || ev.target.id === 'insight-scope')
+    setView(insightChange(r, ev.target.id, ev.target.value));
   if (ev.target.id === 'product-select') {
     setView(changeProduct(r,ev.target.value));
   }
@@ -319,7 +342,7 @@ document.addEventListener('change', (ev) => {
     keep.status = ev.target.value;
     setView(url('backlog', r.product, keep));
   }
-  if (ev.target.id === 'overview-window' || ev.target.id === 'history-window') {
+  if (ev.target.id === 'overview-window' || ev.target.id === 'history-window' || ev.target.id === 'insight-window') {
     const filters = Object.fromEntries(r.q);
     delete filters.product;
     delete filters.find;

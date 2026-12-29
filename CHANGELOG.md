@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Compare issues and pull requests on a repository web and ranked bars in **Insights**. Inspect all outcomes, dated issue closures and source items, then share the selection in My portfolio. [Repository insights](https://github.com/theharithsa/project-atlas/issues/53)
+
 ## 0.12.1 · 19 December 2026
 
 - Update Astryx Core and Neutral together to 0.7.26 and both variable font packages to 5.3.1. Preserve the Astryx license and verify the complete font notices and WOFF2 file lengths. [Dashboard dependencies](https://github.com/theharithsa/project-atlas/pull/46)

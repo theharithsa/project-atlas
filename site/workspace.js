@@ -2,7 +2,7 @@ import {e, icon, url, tabs} from './ui.js';
 
 const sections = [
   ['overview', 'Overview', 'grid'], ['sprints', 'Work', 'sprint'],
-  ['roadmap', 'Releases', 'road'], ['activity', 'Activity', 'code'],
+  ['roadmap', 'Releases', 'road'], ['insights', 'Insights', 'insights'], ['activity', 'Activity', 'code'],
 ];
 const workPages = [['sprints', 'Sprints'], ['backlog', 'Backlog'], ['history', 'Closed issues']];
 
@@ -31,7 +31,7 @@ export function sectionNavigation(route) {
 
 export function changeProduct(route, product) {
   const filters = new URLSearchParams(route.q);
-  for (const key of ['product', 'board', 'sprint', 'show', 'find', 'page']) filters.delete(key);
+  for (const key of ['product', 'board', 'sprint', 'show', 'find', 'page', 'repo', 'group', 'items', 'batch']) filters.delete(key);
   return url(route.page, product, Object.fromEntries(filters));
 }
 

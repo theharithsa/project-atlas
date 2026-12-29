@@ -2,7 +2,7 @@
 
 Project Atlas gives product owners and maintainers one place to see what each team has scheduled, which issues still need a plan, what has closed, and which releases have a target date. It reads public GitHub Projects and links each result back to its source. Anyone can use the shared dashboard or build a personal portfolio of public GitHub accounts in their browser, without signing in.
 
-**[Open Project Atlas](https://pipeline.theharithsanotes.com/)** · [Help, privacy and reporting](https://pipeline.theharithsanotes.com/help.html) · [Current sprints](https://pipeline.theharithsanotes.com/#sprints) · [Backlog](https://pipeline.theharithsanotes.com/#backlog) · [Issue history](https://pipeline.theharithsanotes.com/#history) · [Release roadmap](https://pipeline.theharithsanotes.com/#roadmap) · [Activity](https://pipeline.theharithsanotes.com/#activity)
+**[Open Project Atlas](https://pipeline.theharithsanotes.com/)** · [Help, privacy and reporting](https://pipeline.theharithsanotes.com/help.html) · [Current sprints](https://pipeline.theharithsanotes.com/#sprints) · [Backlog](https://pipeline.theharithsanotes.com/#backlog) · [Issue history](https://pipeline.theharithsanotes.com/#history) · [Release roadmap](https://pipeline.theharithsanotes.com/#roadmap) · [Repository insights](docs/handbook.md#compare-repositories) · [Activity](https://pipeline.theharithsanotes.com/#activity)
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/images/overview-light.jpg">
@@ -22,13 +22,14 @@ Project Atlas gives product owners and maintainers one place to see what each te
 | Which issues closed recently? | **Work → Closed issues** lists closed issues newest first. Select a product or search by issue number, title or repository. |
 | How do I build my own dashboard? | Choose **My portfolio** at the top, enter GitHub users and organizations, then select **Save and view my portfolio**. Switch back to **Shared portfolio** at any time. |
 | How do I share the sprint I’m looking at? | In **My portfolio**, open a product and sprint, apply your filters, then choose **Share view → Copy link**. Anyone who opens it sees that live selection. Both dashboards keep their saved settings. |
+| Where are issues and PRs concentrated? | Open **Insights**. Compare the web and ranking, switch to **Closed issues & merged PRs**, then select a repository and **View breakdown** to see outcomes, issue closures and the original GitHub items. |
 | Where can I see coding activity? | Open **Activity** and choose **Projects** for the selected repositories or **Developer** for a GitHub username. Select a time range from four weeks through five years. Select a month or use the calendar arrows to see daily counts. Compare **Contributions in range** with **Lifetime contributions** since the developer joined GitHub. |
 | How do I change the shared accounts? | **Sources → Edit owners on GitHub** opens the shared user and organization list for a pull request. |
 | What is expected to ship next? | **Releases → Planned** shows milestone targets. **Published** links to the latest GitHub release for each selected repository. |
 | Which work closed or still needs scheduling? | Use **Timeframe** at the top of Overview to select 7–365 days. The closure, sprint and upcoming release tiles open the same period in their detail views. |
 | How fresh are the numbers? | The status at the top shows the last board check in India time. Open **Sources** for coverage or use the refresh button. |
 
-While the page is visible it checks boards every minute. Repository milestones and release tags refresh on demand every three minutes. Recent commit activity refreshes hourly on demand. Longer windows load historical years when selected. Completed past years refresh daily. Workload counts exclude pull requests, archived entries and parent rollups. Atlas discovers open public boards under the configured users and organizations every ten minutes. It checks for changes to the shared owner settings every five minutes while the dashboard is in use. The dashboard also tracks its own work. [Atlas sprint](https://pipeline.theharithsanotes.com/#sprints?product=theharithsa-5) · [Atlas planning board](https://github.com/users/theharithsa/projects/5) · [Dashboard guide](docs/handbook.md)
+While the page is visible it checks boards every minute. Repository milestones and release tags refresh on demand every three minutes. Recent commit activity refreshes hourly on demand. Longer windows load historical years when selected. Completed past years refresh daily. Overview workload counts exclude pull requests, archived entries and parent rollups. Insights counts non-archived issues, including parents, and pull requests separately. Atlas discovers open public boards under the configured users and organizations every ten minutes. It checks for changes to the shared owner settings every five minutes while the dashboard is in use. The dashboard also tracks its own work. [Atlas sprint](https://pipeline.theharithsanotes.com/#sprints?product=theharithsa-5) · [Atlas planning board](https://github.com/users/theharithsa/projects/5) · [Dashboard guide](docs/handbook.md)
 
 ## Release v0.12.1
 
@@ -59,7 +60,7 @@ The frontend uses Astryx’s Neutral theme in light and dark, CSS tokens and bui
 | Source | Responsibility |
 | --- | --- |
 | [config/owners.json](config/owners.json) | Shared GitHub users and organizations, applied after merge without a Firebase deployment |
-| [site/](site/) | Themed workspace, interactive workload terrain, contribution calendar, planning and release views |
+| [site/](site/) | Themed workspace, interactive workload terrain, repository charts, contribution calendar, planning and release views |
 | [scripts/build.mjs](scripts/build.mjs) | Build the pinned Astryx CSS, control markup, icon sprite and fonts for Hosting |
 | [scripts/stage-hosting.mjs](scripts/stage-hosting.mjs) | Rebuild the public directory from the [reviewed inventory](scripts/site-files.mjs) with `npm run build:hosting` |
 | [functions/](functions/) | GitHub collection, visibility filtering, caching and the public HTTPS handler |

@@ -211,6 +211,9 @@
         "site/atlas-motion.js",
         "site/appearance.js",
         "site/terrain.js",
+        "site/insight-model.js",
+        "site/insights.js",
+        "site/insights.css",
         "site/console.css",
         "site/workspace.js",
         "site/workspace.css"

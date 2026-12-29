@@ -42,6 +42,12 @@ In Light, check the white canvas during loading, on the dashboard and in the sha
 
 For workspace navigation, open Work from Overview after choosing a timeframe. Inspect sprints with the same native ID on two different boards, switch products and use Back. Verify that the product scope, sprint state, search and issue page return to their previous values. On a narrow viewport open a row, return to its list, then open a personal sprint link in another browsing context. On Releases compare Planned milestones with the latest published tag for each selected repository, including missing dates and empty results.
 
+## Repository insights
+
+Run `npm test` to build the local controls, exercise [the insight fixtures](../tests/insights.test.mjs) and check staged assets. On **Insights**, compare the two web totals with unique, non-archived issues and PRs on the selected boards. Change **Web and ranking** to **Closed issues & merged PRs** and verify that unmerged PRs drop out. Inspect a repository, check all outcome counts, then compare the time series to dated issue closures in India time. Test a missing repository, an empty board and more than 20 repositories.
+
+With light and dark appearances, check a desktop keyboard and narrow touch layout. Open a numbered spoke, compare its ranking and follow an item to GitHub. Share the filtered My portfolio view, reopen it, switch products, and verify that the repository filter clears. Check that the Work, Releases and Activity destinations still fit at phone width.
+
 ## Dependency verification
 
 Run `npm ls --all` and `npm ls --prefix functions --all` after the locked installs. Resolve peer mismatches in the manifest and lockfile. React and React DOM must match exactly for the static renderer. Verify the theme’s required version of Astryx Core before building.

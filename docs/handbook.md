@@ -1,6 +1,6 @@
 # Dashboard guide
 
-Use the top navigation to open **Overview**, **Work**, **Releases** or **Activity**. The selectors below it set the portfolio and product across those destinations. Choose a different product while viewing a backlog or release plan to see the same view for that product. **Sources** opens owner settings and feed coverage. [Open the live dashboard](https://pipeline.theharithsanotes.com/)
+Use the top navigation to open **Overview**, **Work**, **Releases**, **Insights** or **Activity**. The selectors below it set the portfolio and product across those destinations. Choose a different product while viewing a backlog or release plan to see the same view for that product. **Sources** opens owner settings and feed coverage. [Open the live dashboard](https://pipeline.theharithsanotes.com/)
 
 ## Choose an appearance
 
@@ -47,6 +47,16 @@ Current sprints and upcoming releases appear directly below the workload terrain
 | Undated releases | Open version milestones with outstanding work and no due date, counted once per repository milestone. Opens the matching roadmap filter. |
 
 The header counts currently discovered open public boards and unique linked repositories. Atlas checks tracked GitHub owner directories every ten minutes. New empty boards contribute to the board count. A repository counts after the feed can verify a linked public issue or pull request.
+
+## Compare repositories
+
+Open **Insights** with **All products** or choose a single product. The repository web and ranking show work on those public boards by everyone who contributed. They exclude archived items. A parent issue counts as one issue. An item listed on several boards counts once. Work outside the selected boards is absent.
+
+- Each spoke represents one repository. Blue circles show issue counts and orange diamonds show pull request counts. The web uses a square root scale so smaller repositories remain visible. The outside ring shows the largest individual count in the group. The bars use a linear scale and rank repositories by the sum of both counts.
+- Use **Web and ranking** to switch between all items, open items, and **Closed issues & merged PRs**. The last option includes issues closed without a planned fix and excludes PRs closed without merging. On a phone, match the spoke number to the ranking. Groups show up to 20 repositories at a time. With fewer than three, **Work mix** shows the split directly.
+- Select a spoke, ranking row or repository in the menu. **View breakdown** takes you to all issue and PR states for that repository. Clear the selection to see totals across all groups. Use **Filter GitHub items** to isolate a state, then follow a title to the original item.
+- **Issue closures** uses the Overview timeframe or 30 days by default. Choose 7–365 days and focus a bar for its date range in India time. Only this chart uses dates. It omits undated closures and reports their count. The public board feed has no PR merge dates.
+- In **My portfolio**, **Share view** carries the repository, chart filter, closure timeframe and item filters. A missing repository offers a return to all repositories.
 
 ## Explore coding streaks
 

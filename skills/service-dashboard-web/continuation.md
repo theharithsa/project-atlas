@@ -41,3 +41,5 @@ The desktop and phone walkthrough for v0.11.0 includes board-scoped sprint selec
 For v0.12.0, verify a closed sprint link from My portfolio, a missing product and a nested unknown path. Check that the link preserves search and state, the dashboard offers recovery without displaying unrelated totals, and the host retains HTTP 404. Check guide anchors and no-script navigation on narrow screens.
 
 The [v0.12.1 candidate](https://github.com/theharithsa/project-atlas/issues/51) preserves the public routes and settings. Chrome desktop and narrow WebKit exercised post-upgrade sprint search and portfolio sharing locally. Check the published release link and shared sprint on the custom domain after deployment.
+
+[Repository insights](https://github.com/theharithsa/project-atlas/issues/53) uses the existing public portfolio feed. On the next change, replay the [chart walkthrough](../../docs/testing.md#repository-insights) with one issue on two boards and a closed unmerged PR. Switch the product and reopen a linked view to check that the selected repository stays in scope.
