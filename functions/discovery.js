@@ -1,3 +1,4 @@
+import {readBounded} from './catalog-access.js';
 const api = 'https://api.github.com';
 export const directoryRefreshSeconds = 600;
 
@@ -58,4 +59,23 @@ export function createProjectDirectory(readPage, clock = Date.now) {
     return hit.boards;
   };
   return discover;
+}
+
+// A directory outage may coincide with a cold instance. The signed-out index
+// provides candidates only. The feed must still load and validate every board.
+export async function publicIndexCandidates({account,kind},read){
+  if(!['users','orgs'].includes(kind)||!/^[-a-z0-9]{1,39}$/i.test(account))return [];
+  const path=kind==='users'?'/'+account+'?tab=projects':'/orgs/'+account+'/projects?query=is%3Aopen';
+  const response=await read('https://github.com'+path,'text/html');
+  if(!response.ok)return [];
+  const html=(await readBounded(response)).split('id="memexes-results"')[1];
+  if(!html)return [];
+  const seen=new Map();
+  for(const match of html.matchAll(/<a\b[^>]*\bid="project_\d+"[^>]*\bhref="\/(orgs|users)\/([a-z0-9-]+)\/projects\/([1-9]\d{0,12})"/gi)){
+    const [,type,login,number]=match;
+    if(type!==kind||login.toLowerCase()!==account.toLowerCase())continue;
+    seen.set(number,{account:login,number:Number(number),url:'https://github.com/'+kind+'/'+login+'/projects/'+number});
+    if(seen.size>=30)break;
+  }
+  return [...seen.values()];
 }

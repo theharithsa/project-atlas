@@ -15,3 +15,5 @@ For #57, exercise replacement of an expected repository by a new one, explicit s
 Recheck [release API coverage](../../docs/testing.md) with stable, pre-release and draft fixtures, identity drift, 304 reuse, cooldown and malformed data. Compare the public projection with a signed-out repository view.
 
 Run `node --test tests/releases.test.mjs` and follow the [release guide](../../docs/handbook.md#follow-a-release) for each release UI change. Exercise a shared repository, a pre-release-only board, unknown stages, missing dates, empty versus unavailable pages, linked notes and narrow layouts. Record live and synthetic results separately.
+
+Run `node --test tests/catalog.test.mjs` before changing the authenticated public-release path. Check the PAT boundary, owner scope, draft filtering, private transitions, anonymous recovery, conditional reads and cold discovery. Keep live API evidence separate from IAM invocation evidence.

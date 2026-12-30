@@ -2,7 +2,7 @@
 
 ## Public data path
 
-Public owner directory → verified open board → public repository on a board item → GitHub releases and milestones → repository summary → on-demand release notes. Every step uses signed-out requests. The browser cannot supply a GitHub endpoint or credentials. Personal URLs select public owners only.
+Public owner directory → verified open board → public repository on a board item → GitHub releases and milestones → repository summary → on-demand release notes. Board discovery, visibility and membership use signed-out requests. The [optional private reader](#optional-private-reader) can supply public release pages and milestone REST fallbacks. The browser cannot supply a GitHub endpoint or credentials. Personal URLs select public owners only.
 
 Atlas reads [published releases](https://docs.github.com/en/rest/releases/releases#list-releases), excluding drafts. A tag without a release does not count. The GitHub `prerelease` flag determines the class. Publication time comes from `published_at`. A release can be in either class at any stage. Atlas never creates a release, changes a flag, assigns a milestone or publishes an app.
 
@@ -60,4 +60,17 @@ The [release workspace](../site/releases.js) requests notes when a disclosure op
 
 ## Directory quota recovery
 
-The board directory normally refreshes after ten minutes. When GitHub explicitly limits REST capacity, Atlas pauses REST requests until the reported reset. For up to one hour after successful discovery, Atlas can reuse the list of board addresses for the same owner and account type. It fetches each board again signed out and verifies the number, owner, visibility and open state before using any items. Sources shows a coverage warning because new boards may be missing. A cold instance or expired list cannot use this recovery path. A visibility denial never extends the lifetime of cached data.
+The board directory normally refreshes after ten minutes. When GitHub explicitly limits REST capacity, Atlas pauses REST requests until the reported reset. For up to one hour after successful discovery, Atlas can reuse the list of board addresses for the same owner and account type. It fetches each board again signed out and verifies the number, owner, visibility and open state before using any items. Sources shows a coverage warning because new boards may be missing. On a shared cold start or after address expiry, the signed-out GitHub Projects web index can supply up to 30 candidate links from its first page per configured owner. Coverage is explicitly partial. Every candidate must pass the same live board verification. Unrecognized or empty index markup cannot establish a complete directory. A personal directory with no cache stays unavailable during a quota pause. A visibility denial never extends the lifetime of cached data.
+
+## Optional private reader
+
+The public dashboard never receives a GitHub credential. The feed discovers public board items signed out. For repositories within the operator scope, `atlasPublicFeed` can use Google workload identity to call the IAM-only `atlasReleaseReader` in the existing portfolio feed codebase. The reader binds only `ATLAS_GITHUB_PAT` through Firebase Secret Manager. It has no Hosting rewrite. The feed cannot invoke private inspection through this route. Keep job recovery and the scheduled export independent.
+
+The internal POST at `/` accepts a repository slug, `kind` of `releases` or `milestones`, page 1–100 and either an optional release ETag or a milestone state of `open` or `closed`. It accepts no endpoint, headers or arbitrary parameters. Both processes enforce an operator owner allowlist and field projection. Each request is limited to 100 records and 4 MB upstream. Error bodies never contain provider details.
+
+1. Check the signed-out releases index for the exact owner, repository and numeric ID.
+2. Verify the same repository’s ID, canonical name, `private: false` and `visibility: public` before and after the authenticated page read, including conditional 304 responses. Never follow redirects.
+3. Exclude drafts and project only public fields. Drop author, reaction, asset, permission and other nested records. Public notes and milestone text are publisher-controlled. GitHub content already published in a public record is inherently public. Previously downloaded data cannot be revoked.
+4. If an authenticated read is unavailable, discard its response. An independent signed-out request may still succeed. Never substitute private data, interpolate provider errors or turn failure into a confirmed empty list.
+
+The reader has a rolling 1,200-call hourly budget per warm instance, including identity checks. Each successful page costs three authenticated REST calls. It backs off on throttling and reserves capacity for other account activity. Restarting an instance resets its local counter. GitHub enforces the account-wide limit. The PAT cannot eliminate [GitHub rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). Directories, the public web index and unrelated API endpoints keep independent availability constraints. [Activation and rollback](delivery.md#release-reader-activation)

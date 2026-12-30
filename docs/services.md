@@ -15,3 +15,5 @@ The service catalog is the machine-readable ownership record. Update the matchin
 The portfolio feed owns the anonymous [release collection and milestone reconciliation contract](release-discovery.md), including access checks, bounded response pages and the optional metadata convention.
 
 The dashboard web service owns the [release views, public matching rules and activity metrics](release-discovery.md#dashboard-reconciliation). The existing Hosting allowlist and delivery route carry these changes. No new service, authenticated runtime or telemetry destination is required.
+
+The existing portfolio feed codebase includes an optional [IAM-only release reader](release-discovery.md#optional-private-reader) with a fixed GitHub scope, its own invocation policy and no browser route. See [activation](delivery.md#release-reader-activation).

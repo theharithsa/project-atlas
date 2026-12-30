@@ -1,6 +1,7 @@
+import {catalogPage} from './catalog-client.js';
 import {publicReleasePage} from './releases.js';
 import {repositoryActivity} from './activity.js';
-import { createProjectDirectory, directoryRefreshSeconds } from './discovery.js';
+import { createProjectDirectory, directoryRefreshSeconds, publicIndexCandidates } from './discovery.js';
 import { publishedOwnerSettings, settingsRefreshSeconds } from './owner-settings.js';
 
 const SITE = 'https://github.com';
@@ -305,7 +306,7 @@ async function collectBoard(board, read) {
 async function milestonesFromApi(slug, read, state) {
   const list = [];
   for (let page = 1; page <= 100; page++) {
-    const res = await read(
+    const res = await catalogPage({repo:slug,kind:'milestones',page,state}) ?? await read(
       'https://api.github.com/repos/' +
         slug +
         '/milestones?state=' + state + '&per_page=100&page=' +
@@ -431,11 +432,16 @@ export async function collectPortfolio(loadSettings = publishedOwnerSettings, st
   for (const [i, result] of directories.entries()) {
     if (result.status === 'fulfilled') boards.push(...result.value);
     else {
-      const candidates = result.reason?.status === 429 ? discover.recent?.(owners[i]) : null;
+      const limited = result.reason?.status === 429;
+      let candidates = limited ? discover.recent?.(owners[i]) : null;
+      if (limited && !candidates?.length && state === sharedState) {
+        const found = await publicIndexCandidates(owners[i],read).catch(() => []);
+        if (found.length) candidates = found;
+      }
       if (candidates) boards.push(...candidates);
       unavailable.push({
         owner: owners[i].account,
-        reason: candidates ? 'Directory rate limited. Rechecking previously listed public boards' : 'Public project directory unavailable',
+        reason: candidates ? 'Directory rate limited. Public board coverage may be incomplete' : 'Public project directory unavailable',
       });
     }
   }

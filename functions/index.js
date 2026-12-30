@@ -6,6 +6,7 @@ import { currentPortfolio } from './feed.js';
 import {ownerFromPath, publicOwnerFeed, missingOwner} from './owner-feed.js';
 
 import {recoverPublicJobs} from './sync-public.js';
+export {atlasReleaseReader} from './catalog-reader.js';
 export {atlasGitHubDetails, atlasGitHubSync} from './sync.js';
 
 const publicDelivery = createDelivery(deliveryMembership(currentPortfolio), undefined, Date.now, recoverPublicJobs);
