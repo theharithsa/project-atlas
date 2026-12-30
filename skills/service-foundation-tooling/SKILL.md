@@ -50,3 +50,5 @@ For a dependency release, compare the [reviewed bundle](../../scripts/site-files
 Serve the [delivery contract](../../docs/api.md#public-delivery-evidence) through the production parser and membership check in preview. Keep all delivery browser modules, styles and Phosphor symbols in the staged inventory. The repository profile and API schema stay outside Hosting. [Verification](../../docs/testing.md#delivery-and-builds)
 
 Keep `release-model.js`, `releases.js` and `releases.css` in the shared [preview and Hosting inventory](../../scripts/site-files.mjs). Build from a clean checkout and check that no raw notes, capture files or credentials enter the static output.
+
+When tagging a release, match the root package and lockfile versions with the changelog. Confirm the merge tree matches the tested candidate before staging the Hosting allowlist.

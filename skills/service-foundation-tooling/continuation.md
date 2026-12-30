@@ -39,3 +39,5 @@ The [v0.12.1 release record](https://github.com/theharithsa/project-atlas/issues
 [Delivery views](https://github.com/theharithsa/project-atlas/issues/55) · Check the delivery modules in preview and the staged output. Verify SDLC and Builds icons, invalid owner requests, and that the repository profile and contract JSON cannot be downloaded from Hosting. [Walkthrough](../../docs/testing.md#delivery-and-builds)
 
 For the [release workspace](https://github.com/theharithsa/project-atlas/issues/63), run `npm run build:hosting`. Compare the three release assets against `site/` and test the existing public delivery rewrite locally. Publishing the branch does not publish the website.
+
+For [v0.15.0](https://github.com/theharithsa/project-atlas/issues/66), check the three release assets against production and keep the project-specific Firebase environment file outside the staged site.

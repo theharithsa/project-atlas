@@ -39,3 +39,5 @@ For [#61](https://github.com/theharithsa/project-atlas/issues/61), compare publi
 For [release discovery](https://github.com/theharithsa/project-atlas/issues/61), include a ten-minute directory refresh under anonymous rate limiting. Check the warning, expiry, account type and revocation test in `functions/test/discovery.test.js`. Fresh public board reads are required even if release summaries remain cached.
 
 For [#61](https://github.com/theharithsa/project-atlas/issues/61), check the reader-specific secret binding and the feed’s lack of bindings. Test an inaccessible directory and a repository that changes visibility mid-read. Compare the [reader activation gates](../../docs/delivery.md#release-reader-activation) with actual IAM after authorized deployment. A local transport test cannot establish cloud invocation policy.
+
+Use [the v0.15.0 release record](https://github.com/theharithsa/project-atlas/issues/66) for the previous and current revisions. Recheck actual unauthenticated denial, restricted requests and a public repository with pre-releases. Preserve independent operator function revisions.

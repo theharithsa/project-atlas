@@ -1,12 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.15.0 · 30 December 2026
 
 - Add an optional [private release reader](docs/release-discovery.md#optional-private-reader) for verified public repositories and signed-out board discovery during directory throttling. No credentials are added to the browser or public feed.
-
 - Discover [published releases and pre-releases](https://github.com/theharithsa/project-atlas/issues/61) with paged history and explicit delivery evidence.
 - Review [upcoming milestones, latest versions and release notes](https://github.com/theharithsa/project-atlas/issues/62) on desktop or mobile. Find missing milestone or publication matches without changing GitHub.
-- Compare [release activity](https://github.com/theharithsa/project-atlas/issues/63) by timeframe and platform while keeping each repository’s versions independent. [Candidate notes](docs/release-notes-0.15.0.md)
+- Compare [release activity](https://github.com/theharithsa/project-atlas/issues/63) by timeframe and platform while keeping each repository’s versions independent. [Release notes](docs/release-notes-0.15.0.md)
 
 ## 0.14.0 · 29 December 2026
 
