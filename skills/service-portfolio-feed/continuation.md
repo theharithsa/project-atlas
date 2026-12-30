@@ -35,3 +35,9 @@ For #57, test manual dispatch and delayed retries with a fixed clock. The [recov
 For [#57](https://github.com/theharithsa/project-atlas/issues/57), inspect the actual feed identity and compare approved IDs with the worker inventory. Record the aggregate missing count separately from stream failures. Confirm a successful in-scope checkpoint, an outside 403, private inspection, projection denial and expiry of the temporary invoker binding. [Procedure](../../docs/observability.md#coverage-and-deployment-checks)
 
 For [#61](https://github.com/theharithsa/project-atlas/issues/61), compare public pre-release-only, stable-only and empty histories against GitHub. Run `node --test tests/releases-api.test.mjs tests/delivery.test.mjs`. The [architecture](../../docs/release-discovery.md) describes older entries, stale windows and the private boundary. Release requires separate review.
+
+For [release discovery](https://github.com/theharithsa/project-atlas/issues/61), include a ten-minute directory refresh under anonymous rate limiting. Check the warning, expiry, account type and revocation test in `functions/test/discovery.test.js`. Fresh public board reads are required even if release summaries remain cached.
+
+For [#61](https://github.com/theharithsa/project-atlas/issues/61), check the reader-specific secret binding and the feed’s lack of bindings. Test an inaccessible directory and a repository that changes visibility mid-read. Compare the [reader activation gates](../../docs/delivery.md#release-reader-activation) with actual IAM after authorized deployment. A local transport test cannot establish cloud invocation policy.
+
+Use [the v0.15.0 release record](https://github.com/theharithsa/project-atlas/issues/66) for the previous and current revisions. Recheck actual unauthenticated denial, restricted requests and a public repository with pre-releases. Preserve independent operator function revisions.

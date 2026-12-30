@@ -1,3 +1,4 @@
+import {catalogPage} from './catalog-client.js';
 import { createHash } from 'node:crypto';
 
 const ttl = 180000;
@@ -128,7 +129,7 @@ export function indexStamp(html, repo) {
     .digest('hex');
 }
 
-export function createReleasePages(send = fetch, clock = Date.now) {
+export function createReleasePages(send = fetch, clock = Date.now, readCatalog = catalogPage) {
   const pages = new Map(),
     pending = new Map();
   let pauseUntil = 0,
@@ -173,9 +174,12 @@ export function createReleasePages(send = fetch, clock = Date.now) {
     const signature = page === 1 ? await stamp(repo) : null;
     if (signature && hit?.signature === signature && clock() - hit.restAt < 3600000)
       return { ...hit, at: clock() };
-    capacity();
-    const url = 'https://api.github.com/repos/' + repo + '/releases?per_page=100&page=' + page;
-    const res = await request(url, 'application/vnd.github+json', hit?.etag);
+    let res = await readCatalog({repo,kind:'releases',page,etag:hit?.etag});
+    if (!res) {
+      capacity();
+      const url = 'https://api.github.com/repos/' + repo + '/releases?per_page=100&page=' + page;
+      res = await request(url, 'application/vnd.github+json', hit?.etag);
+    }
     const remaining = res.headers.get('x-ratelimit-remaining');
     const retry = res.headers.get('retry-after');
     if (res.status === 429 || retry || (remaining !== null && Number(remaining) <= 8)) {

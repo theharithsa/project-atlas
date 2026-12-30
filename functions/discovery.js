@@ -1,3 +1,4 @@
+import {readBounded} from './catalog-access.js';
 const api = 'https://api.github.com';
 export const directoryRefreshSeconds = 600;
 
@@ -14,7 +15,7 @@ function nextCursor(link) {
 // Cache membership only. Every feed refresh still verifies each board while signed out.
 export function createProjectDirectory(readPage, clock = Date.now) {
   const cache = new Map();
-  return async function discover({account, kind}, loadPage = readPage) {
+  async function discover({account, kind}, loadPage = readPage) {
     const endpoint = new URL(api + '/' + kind + '/' + account + '/projectsV2');
     const key = endpoint.href;
     const cached = cache.get(key);
@@ -39,7 +40,8 @@ export function createProjectDirectory(readPage, clock = Date.now) {
       const cursor = nextCursor(response.headers.get('link'));
       if (!cursor) {
         const boards = [...found.values()];
-        cache.set(key, {boards, expires: clock() + directoryRefreshSeconds * 1000});
+        const checked = clock();
+        cache.set(key, {boards, expires: checked + directoryRefreshSeconds * 1000, recentUntil: checked + 3600000});
         return boards;
       }
       if (seenCursors.has(cursor)) throw new Error('Repeated project directory cursor');
@@ -48,5 +50,32 @@ export function createProjectDirectory(readPage, clock = Date.now) {
       endpoint.searchParams.set('after', cursor);
     }
     throw new Error('Project directory exceeds page limit');
+  }
+  // These are discovery candidates only. Callers must verify each signed-out
+  // board again, including its current owner, visibility and open state.
+  discover.recent = ({account, kind}) => {
+    const hit = cache.get(api + '/' + kind + '/' + account + '/projectsV2');
+    if (!hit || clock() >= hit.recentUntil) return null;
+    return hit.boards;
   };
+  return discover;
+}
+
+// A directory outage may coincide with a cold instance. The signed-out index
+// provides candidates only. The feed must still load and validate every board.
+export async function publicIndexCandidates({account,kind},read){
+  if(!['users','orgs'].includes(kind)||!/^[-a-z0-9]{1,39}$/i.test(account))return [];
+  const path=kind==='users'?'/'+account+'?tab=projects':'/orgs/'+account+'/projects?query=is%3Aopen';
+  const response=await read('https://github.com'+path,'text/html');
+  if(!response.ok)return [];
+  const html=(await readBounded(response)).split('id="memexes-results"')[1];
+  if(!html)return [];
+  const seen=new Map();
+  for(const match of html.matchAll(/<a\b[^>]*\bid="project_\d+"[^>]*\bhref="\/(orgs|users)\/([a-z0-9-]+)\/projects\/([1-9]\d{0,12})"/gi)){
+    const [,type,login,number]=match;
+    if(type!==kind||login.toLowerCase()!==account.toLowerCase())continue;
+    seen.set(number,{account:login,number:Number(number),url:'https://github.com/'+kind+'/'+login+'/projects/'+number});
+    if(seen.size>=30)break;
+  }
+  return [...seen.values()];
 }

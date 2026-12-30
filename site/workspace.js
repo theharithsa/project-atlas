@@ -33,10 +33,19 @@ export function sectionNavigation(route) {
     ],route.q.get('view')==='builds'?'builds':'work');
   }
   if (route.page === 'roadmap') {
+    const common = {repo:route.q.get('repo'),platform:route.q.get('platform')};
+    const publications = { ...common, match:route.q.get('match'), class:route.q.get('class'),stage:route.q.get('stage'),
+      from:route.q.get('from'), to:route.q.get('to') };
+    const view = route.q.get('view');
+    if (!['published','history'].includes(view)) {
+      delete publications.from;
+      delete publications.to;
+    }
     return tabs('Release views', [
-      ['planned', 'Planned', url('roadmap', route.product)],
-      ['published', 'Published', url('roadmap', route.product, {view:'published'})],
-    ], route.q.get('view') === 'published' ? 'published' : 'planned');
+      ['planned', 'Upcoming', url('roadmap', route.product,common)],
+      ['published', 'Published', url('roadmap', route.product, {...publications,view:'published'})],
+      ['history', 'Release history', url('roadmap', route.product, {...publications,view:'history'})],
+    ], ['published','history'].includes(view) ? view : 'planned');
   }
   return '';
 }

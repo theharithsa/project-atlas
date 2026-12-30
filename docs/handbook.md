@@ -41,10 +41,10 @@ Current sprints and upcoming releases appear directly below the workload terrain
 | Closed in the selected timeframe | Unique board issues with a GitHub closure timestamp in the selected calendar dates. Opens those issues in Work → Closed issues. |
 | Open in sprint windows | Open leaf issue assignments in sprints that overlap the selected dates. Opens those windows in Sprints. |
 | Sprint completion | Closed leaf issue assignments divided by all leaf issue assignments in the matching sprint windows. |
-| Dated releases | Versioned GitHub targets due in the forward window. Opens the same dates in Releases → Planned. |
+| Dated releases | Versioned GitHub targets due in the forward window. Opens the same dates in Releases → Upcoming. |
 | Open work and unscheduled backlog | Live counts for the selected boards. The tiles open the matching backlog filters. |
 | Needs a sprint | Open leaf issues with a delivery or planning milestone and no assigned sprint. Opens the Milestone only backlog. |
-| Undated releases | Open version milestones with outstanding work and no due date, counted once per repository milestone. Opens the matching roadmap filter. |
+| Undated releases | Open version milestones without a due date, including those with all work closed, counted once per repository milestone. Opens the matching roadmap filter. |
 
 The header counts currently discovered open public boards and unique linked repositories. Atlas checks tracked GitHub owner directories every ten minutes. New empty boards contribute to the board count. A repository counts after the feed can verify a linked public issue or pull request.
 
@@ -115,7 +115,7 @@ For example, this file would track one personal account and one organization. Re
 ## Add a product
 
 1. Create a GitHub Project under a configured user or organization, set its visibility to public and leave it open. Atlas checks those owners’ directories every ten minutes while the dashboard is in use. The visible tab polls the feed every minute.
-2. Add a public issue or pull request from each repository the board tracks. That gives Atlas a verified link to the repository’s milestones and latest published release. An empty board appears with zero items. A repository by itself does not create a product.
+2. Add a public issue or pull request from each repository the board tracks. That gives Atlas a verified link to the repository’s milestones and published releases. An empty board appears with zero items. A repository by itself does not create a product.
 3. Use a native iteration field for sprints. Assign planned work to a sprint and leave unscheduled issues in Todo or Backlog. Set dates on GitHub release milestones when the team has agreed on a target.
 
 Select the product in Atlas to follow its work. Project Atlas uses the same discovery path as every other board. [Atlas sprints](https://pipeline.theharithsanotes.com/#sprints?product=theharithsa-5) · [Atlas backlog](https://pipeline.theharithsanotes.com/#backlog?product=theharithsa-5) · [Atlas roadmap](https://pipeline.theharithsanotes.com/#roadmap?product=theharithsa-5)
@@ -140,7 +140,16 @@ History includes closed parent issues and issues that never had a sprint. The ne
 
 ## Follow a release
 
-Open **Releases → Planned** for versioned milestones, other planning targets and the sprint calendar. A milestone date is the target set by its maintainer. Choose **Published** to see each selected repository’s latest GitHub release. Select its tag to open the release notes. Repositories with missing publication dates retain their tag and link.
+Anyone can follow public releases without signing in. Choose a product at the top of Atlas and open **Releases**. On a phone, open **Filters** to change the repository, platform or dates.
+
+1. Start in **Upcoming**. Planned work with no target date appears under **Unscheduled**. **Completed** includes closed milestones and open milestones with every linked item closed. Check **No matching release** for completed work awaiting a GitHub publication. Expand **Published** to see matched milestones. A date here is a GitHub target, even when it has passed. Change **Scope** to include planning milestones.
+2. Open **Published**. Each repository has independent stable and pre-release versions. Select a tag to open GitHub or the count to explore its history. Type, stage and publication date filters show the latest matching versions. A stable GitHub release alone does not establish production availability. **Unknown** means Atlas found no confirmed stage declaration. [How evidence is interpreted](release-discovery.md)
+3. In **Release history**, choose a date range. Both dates count in India time. Open **Release notes & linked work** to read notes and find completed issues or PRs. Select **Compare** to see changes from the previous loaded version on the same platform in that repository. Select the unmatched count to isolate publications without milestones. Use **Show more** to continue through loaded history.
+4. If a repository has more pages, choose **Load older releases**. Empty repositories and unavailable sources are labeled separately. Missing source data limits totals and can hide matches. Try **Reset** for an empty selection, check **Sources** and retry after the next refresh for an unavailable source. Shared links retain filters. Load additional pages again after reopening.
+
+On **Overview**, the **Release activity** strip counts publications within the selected timeframe, including pre-releases. Its weekly rate equals the publication count times seven divided by the selected calendar days. The distribution counts releases by platform. Expand **Versions and next targets** on larger portfolios. Set the product selector to see its combined rate and repositories. The latest versions, last publication date, days since publication, next target and percentage of version scope closed use all available history. The next target prefers a future dated version and falls back to an unscheduled plan. Scope weights each issue and PR in version milestones equally. No assigned work shows a dash. Shared repositories count once.
+
+Use **My portfolio** to share a filtered release view of public boards. The shared link carries the public selection and filters. It never grants access to a private repository.
 
 ## Investigate a discrepancy
 

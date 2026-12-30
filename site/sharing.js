@@ -62,6 +62,7 @@ export function viewLink(address, settings, route, issueView) {
   const params = new URLSearchParams();
   const allowed = route.page === 'insights' ? [...filters,...insightFilters]
     : route.page === 'builds' ? [...filters,'repo','workflow','branch','chart','batch','from','to']
+    : route.page === 'roadmap' ? [...filters,'repo','match','platform','class','stage','from','to','batch']
     : route.page === 'sdlc' ? [...filters,'repo','stage'] : filters;
   for (const key of allowed) {
     const value = key === 'product' ? (route.q.get('product') || route.product) : route.q.get(key);

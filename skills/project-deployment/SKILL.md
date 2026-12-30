@@ -23,3 +23,5 @@ Before deploying the worker, verify its secret bindings, the storage prefix cond
 When testing a scheduled release with Run now, check that the worker processes only closed intervals. Verify the generation and last modification time on checkpoint reads and watch for repair counts before evaluating the next scheduled window.
 
 Provision `atlas-feed` without project roles before deploying the public function. Deploy each target separately. Use an expiring inspector-only binding for the [optional worker check](../../docs/observability.md#coverage-and-deployment-checks). Remove it and the sample settings afterwards. Never assign project-wide invocation or impersonation for verification.
+
+For [v0.15.0](https://github.com/theharithsa/project-atlas/issues/66), deploy the private release reader first. Check its invocation policy, signed-out denial and workload access. Compare the public feed and release page with GitHub before switching Hosting. Record the reader, feed and Hosting revisions separately. [Activation and rollback](../../docs/delivery.md#release-reader-activation)

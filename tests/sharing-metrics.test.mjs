@@ -60,7 +60,7 @@ test('tiles weight sprint membership, deduplicate closures and use the seven Ind
   sample.repositories[a.repos[0]].milestones.push({...m,due:null,open:1},{...m,name:'Maintenance',due:null},{...m,due:null,open:0});
   const d=prepare(sample), seven=deliveryTimeframe(d.asOf,'7d');
   const {upcoming,...metrics}=deliveryMetrics(d,d.projects.slice(0,2),seven);
-  assert.deepEqual(metrics,{recentlyClosed:1,sprintTotal:5,sprintClosed:1,sprintOpen:4,completion:20,needsSprint:2,undated:1});
+  assert.deepEqual(metrics,{recentlyClosed:1,sprintTotal:5,sprintClosed:1,sprintOpen:4,completion:20,needsSprint:2,undated:2});
   assert.equal(upcoming.length,1);
   assert.equal(deliveryMetrics(d,[],seven).completion,null);
 });

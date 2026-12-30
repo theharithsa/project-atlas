@@ -171,6 +171,6 @@ export function deliveryMetrics(data, products, timeframe) {
     completion:sprintTotal ? Math.round((100 * sprintClosed) / sprintTotal) : null,
     needsSprint:issueRows(products,i => bucket(i) === 'milestone').length,
     upcoming:releases.filter(m => upcomingTarget(m,data.asOf,timeframe)),
-    undated:releases.filter(m => m.open > 0 && !m.due).length,
+    undated:releases.filter(m => !m.due).length,
   };
 }

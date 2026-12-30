@@ -165,7 +165,7 @@ export function stages(products, repo, release, flow) {
     guide:
       'Publish the version and release notes for the checked revision. Compare the release with the intended rollout.',
     detail: release
-      ? release.tagName + ' · ' + when(release.publishedAt)
+      ? release.tagName + (release.classification === 'prerelease' ? ' · Pre-release' : ' · Stable') + ' · ' + when(release.publishedAt)
       : 'No public release is visible for this repository.',
     source: release?.url || base + '/releases',
     action: 'View releases',
@@ -340,7 +340,16 @@ function map(nodes, active, r, repo) {
 }
 
 export function flowPage(data, products, r, repos, repo, flow, loading) {
-  const { nodes, count } = stages(products, repo, data.repositories[repo]?.published, flow);
+  const record = data.repositories[repo];
+  const latest = record?.releases?.[0] || record?.published;
+  const { nodes, count } = stages(products, repo, latest, flow);
+  if (!latest && !record?.releases) {
+    const releaseNode = nodes.find(node => node.key === 'release');
+    if (releaseNode) {
+      releaseNode.value = 'Unavailable';
+      releaseNode.detail = 'Release data is temporarily unavailable.';
+    }
+  }
   const selected = nodes.find((n) => n.key === r.q.get('stage')) || nodes.find((n) => n.key === 'ci');
   const base = projectUrl(repo);
   const picker = selectPicker(
