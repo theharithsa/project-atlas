@@ -1,3 +1,4 @@
+import {publicReleasePage} from './releases.js';
 import {repositoryActivity} from './activity.js';
 import { createProjectDirectory, directoryRefreshSeconds } from './discovery.js';
 import { publishedOwnerSettings, settingsRefreshSeconds } from './owner-settings.js';
@@ -293,20 +294,24 @@ async function collectBoard(board, read) {
     ...boardContents(rows, fields),
   };
 }
-async function milestonesFromApi(slug, read) {
+async function milestonesFromApi(slug, read, state) {
   const list = [];
   for (let page = 1; page <= 100; page++) {
     const res = await read(
       'https://api.github.com/repos/' +
         slug +
-        '/milestones?state=open&per_page=100&page=' +
+        '/milestones?state=' + state + '&per_page=100&page=' +
         page,
       'application/vnd.github+json',
     );
     const ms = await res.json();
     if (!Array.isArray(ms)) throw new Error('Invalid milestone page');
-    for (const m of ms)
+    for (const m of ms) {
+      if (m.state !== state || !Number.isSafeInteger(m.number) || m.html_url !== SITE + '/' + slug + '/milestone/' + m.number ||
+          !Number.isInteger(m.open_issues) || !Number.isInteger(m.closed_issues)) throw new Error('Invalid milestone');
       list.push({
+        state,
+        closedAt: itemInstant(m.closed_at),
         name: m.title,
         number: m.number,
         url: m.html_url,
@@ -314,15 +319,16 @@ async function milestonesFromApi(slug, read) {
         open: m.open_issues,
         closed: m.closed_issues,
       });
+    }
     if (!res.headers.get('link')?.includes('rel="next"')) return list;
   }
   throw new Error('Too many milestone pages');
 }
-async function milestones(slug, read) {
+export async function milestones(slug, read, state = 'open') {
   try {
     const data = await (
       await read(
-        SITE + '/' + slug + '/milestones?state=open',
+        SITE + '/' + slug + '/milestones?state=' + state,
         'application/json',
       )
     ).json();
@@ -335,7 +341,7 @@ async function milestones(slug, read) {
     return edges.map(({ node: m }) => {
       const number = Number(m.url.split('/').pop());
       if (
-        m.state !== 'OPEN' ||
+        m.state !== state.toUpperCase() ||
         !Number.isSafeInteger(number) ||
         m.url !== SITE + '/' + slug + '/milestone/' + number ||
         !Number.isInteger(m.openIssueCount) ||
@@ -343,6 +349,8 @@ async function milestones(slug, read) {
       )
         throw new Error('Invalid milestone');
       return {
+        state,
+        closedAt: itemInstant(m.closedAt),
         name: m.title,
         number,
         url: m.url,
@@ -353,53 +361,36 @@ async function milestones(slug, read) {
     });
   } catch (error) {
     if (hidden.has(error.status)) throw error;
-    return milestonesFromApi(slug, read);
+    return milestonesFromApi(slug, read, state);
   }
-}
-async function latestRelease(slug, previous, read) {
-  const base = SITE + '/' + slug + '/releases';
-  const response = await read(base + '/latest', 'text/html', 'HEAD');
-  const location = response.headers.get('location');
-  if (!location) throw new Error('Unknown release response');
-  const url = new URL(location, SITE).href;
-  if (url === base) return null;
-  if (!url.startsWith(base + '/tag/'))
-    throw new Error('Unexpected release location');
-  if (previous?.url === url && previous.publishedAt) return previous;
-  let publishedAt = null;
-  try {
-    const html = await (await read(url)).text();
-    const date =
-      /released this\s*<relative-time\b[^>]*\bdatetime="([^"]+)"/i.exec(
-        html,
-      )?.[1];
-    if (date && Number.isFinite(Date.parse(date))) publishedAt = date;
-  } catch {
-    // The canonical Latest redirect still establishes the published tag.
-  }
-  return {
-    tagName: decodeURIComponent(url.slice((base + '/tag/').length)),
-    url,
-    publishedAt,
-  };
 }
 const REPO_TTL = 3 * 60_000;
 async function collectRepo(slug, repoCache, read) {
   const cached = repoCache.get(slug);
   if (cached && Date.now() - Date.parse(cached.capturedAt) < REPO_TTL)
     return cached;
-  const [targets, published] = await Promise.all([
+  // Keep notes out of board refreshes. A failed source cannot erase the other two.
+  const [open, closed, page] = await Promise.allSettled([
     milestones(slug, read),
-    latestRelease(slug, cached?.published, read),
+    milestones(slug, read, 'closed'),
+    publicReleasePage(slug),
   ]);
+  if ([open, closed, page].every(result => result.status === 'rejected')) throw new Error('Repository unavailable');
+  const releases = page.value?.releases.map(({notes, ...summary}) => summary) ?? null;
   const value = {
     name: slug,
     url: SITE + '/' + slug,
-    milestones: targets,
-    published,
+    milestones: open.value || [],
+    closedMilestones: closed.value || [],
+    milestoneCoverage: open.value && closed.value ? 'complete' : 'partial',
+    releases,
+    nextReleasePage: page.value?.next ?? null,
+    published: releases?.find(row => row.classification === 'stable') || null,
+    latestPreRelease: releases?.find(row => row.classification === 'prerelease') || null,
     capturedAt: new Date().toISOString(),
   };
-  repoCache.set(slug, value);
+  if (releases && value.milestoneCoverage === 'complete') repoCache.set(slug, value);
+  else repoCache.delete(slug);
   return value;
 }
 async function boundedResults(values, load) {

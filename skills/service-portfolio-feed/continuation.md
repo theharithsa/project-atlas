@@ -33,3 +33,5 @@ For [#57](https://github.com/theharithsa/project-atlas/issues/57), verify the ch
 For #57, test manual dispatch and delayed retries with a fixed clock. The [recovery procedure](../../docs/observability.md#verification-and-recovery) explains how to check previously premature windows without clearing checkpoints.
 
 For [#57](https://github.com/theharithsa/project-atlas/issues/57), inspect the actual feed identity and compare approved IDs with the worker inventory. Record the aggregate missing count separately from stream failures. Confirm a successful in-scope checkpoint, an outside 403, private inspection, projection denial and expiry of the temporary invoker binding. [Procedure](../../docs/observability.md#coverage-and-deployment-checks)
+
+For [#61](https://github.com/theharithsa/project-atlas/issues/61), compare public pre-release-only, stable-only and empty histories against GitHub. Run `node --test tests/releases-api.test.mjs tests/delivery.test.mjs`. The [architecture](../../docs/release-discovery.md) describes older entries, stale windows and the private boundary. Release requires separate review.

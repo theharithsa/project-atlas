@@ -11,3 +11,5 @@ description: Select and run meaningful project and service tests.
 - Run `sh scripts/check.sh` for the integrated repository and application checks. [Local tooling](../../docs/testing.md).
 
 For #57, exercise replacement of an expected repository by a new one, explicit storage denial versus a missing object, expired inspection checks, changed visibility, cross-owner denial and restricted projection rejection. Compare the [live operator checks](../../docs/observability.md#coverage-and-deployment-checks) with the test results.
+
+Recheck [release API coverage](../../docs/testing.md) with stable, pre-release and draft fixtures, identity drift, 304 reuse, cooldown and malformed data. Compare the public projection with a signed-out repository view.
